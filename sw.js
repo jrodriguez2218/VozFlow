@@ -2,7 +2,7 @@
 // de aislamiento (COOP/COEP) que GitHub Pages no envía: sin ellas la IA solo puede
 // usar 1 núcleo del procesador.
 // (Los modelos de IA y las voces los guarda la propia app en la caché del navegador.)
-const CACHE = 'vozflow-v10';
+const CACHE = 'vozflow-v11';
 const CORE = ['./', './index.html', './ai-worker.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 function isolate(r) {
