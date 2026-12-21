@@ -3,7 +3,7 @@
 App web instalable (PWA) para pasar audio a texto, texto a voz y crear audiolibros. Todo se procesa en tu propio equipo: tus audios, textos y libros no se envían a ningún servidor.
 
 - **Audio → Texto**: transcribe archivos de audio o grabaciones del micrófono con Whisper. Corta el audio por silencios y corrige las repeticiones en bucle.
-- **Texto → Voz**: voces naturales en español (Piper: España y México) y voces básicas para inglés, portugués, francés y alemán. Descarga en .wav.
+- **Texto → Voz**: voces naturales en español sin internet (Piper: España, México y Argentina; Kokoro, en prueba), voces de Microsoft Azure con tu propia clave, y voces básicas para inglés, portugués, francés y alemán. Descarga en .wav. Pantalla **Comparar voces** para escuchar el mismo texto con varias voces y elegir.
 - **Modo Poema**: pausa en cada verso y entre estrofas, con un ritmo más pausado.
 - **Audiolibros**: abre un PDF, EPUB, Word o TXT, detecta los capítulos y genera un MP3 por capítulo. Puedes pausar y continuar después, y descargarlo todo en .zip.
 - Los modelos de IA se descargan la primera vez y quedan guardados; después funciona sin internet.
@@ -12,4 +12,4 @@ App web instalable (PWA) para pasar audio a texto, texto a voz y crear audiolibr
 ## Cómo probarla
 Abre `index.html` desde un servidor web (por ejemplo GitHub Pages) y, en Chrome para Android, toca **Instalar**. Funciona mejor en Chrome o Edge.
 
-Hecha con HTML, CSS y JavaScript, usando transformers.js (Whisper y MMS), Piper, ONNX Runtime, pdf.js, mammoth, JSZip y lamejs.
+Hecha con HTML, CSS y JavaScript, usando transformers.js (Whisper, MMS y Kokoro), Piper, ONNX Runtime, pdf.js, mammoth, JSZip y lamejs.

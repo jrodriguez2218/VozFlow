@@ -68,6 +68,8 @@ nav button.on{color:var(--ac)}nav button.on span{background:var(--acs)}
 .seg button small{display:block;font-weight:500;font-size:11px;opacity:.8;margin-top:2px}
 .seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 4px #0002}
 .fld{display:block;font-size:13px;color:var(--mu);font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=password]{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;font-size:16px;font-family:inherit;outline:none}
+input[type=text]:focus,input[type=password]:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
 select,textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;font-size:16px;font-family:inherit;outline:none}
 select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
 textarea{min-height:200px;resize:vertical;line-height:1.55}
@@ -173,7 +175,14 @@ audio{width:100%;margin-top:12px;height:42px}
      <option value="piper:es_ES-davefx-medium">Davefx · España</option>
      <option value="piper:es_MX-claude-high">Claude · México · alta calidad</option>
      <option value="piper:es_MX-ald-medium">Ald · México</option>
+     <option value="piper:es_AR-daniela-high">Daniela · Argentina · mujer · alta calidad</option>
     </optgroup>
+    <optgroup label="🧪 Kokoro (más moderno, en prueba)">
+     <option value="kokoro:ef_dora">Dora · mujer</option>
+     <option value="kokoro:em_alex">Alex · hombre</option>
+     <option value="kokoro:em_santa">Santa · hombre</option>
+    </optgroup>
+    <optgroup label="☁️ Microsoft Azure (con tu clave)" id="azureGroup"></optgroup>
     <optgroup label="Voces básicas (MMS) · otros idiomas">
      <option value="mms:Xenova/mms-tts-spa">Español básico</option><option value="mms:Xenova/mms-tts-eng">Inglés</option><option value="mms:Xenova/mms-tts-por">Portugués</option>
      <option value="mms:Xenova/mms-tts-fra">Francés</option><option value="mms:Xenova/mms-tts-deu">Alemán</option>
@@ -181,7 +190,8 @@ audio{width:100%;margin-top:12px;height:42px}
    </select>
    <p class="mu" id="voiceNote" style="margin:6px 0 0"></p>
    <div id="speedBox"><span class="fld">Velocidad: <span id="speedVal">1.00</span>×</span><input type="range" id="ttsSpeed" min="0.7" max="1.3" step="0.05" value="1"></div>
-   <button class="btn" id="previewBtn" style="margin-top:12px">▶️ Probar esta voz</button>
+   <div id="azStyleBox" class="hide"><span class="fld">Estilo de lectura</span><select id="azStyle"></select></div>
+   <div class="btns" style="margin-top:12px"><button class="btn" id="previewBtn">▶️ Probar esta voz</button><button class="btn" id="cmpOpen">🎧 Comparar voces</button></div>
   </div>
   <div id="sysBox" class="hide">
    <span class="fld">Voz</span><select id="ttsVoice"></select>
@@ -230,10 +240,47 @@ audio{width:100%;margin-top:12px;height:42px}
  </div>
 </section>
 
+<!-- COMPARAR VOCES -->
+<section id="v-cmp" class="hide">
+ <div class="top"><button id="cmpBack">←</button><h2>Comparar voces</h2></div>
+ <div class="card">
+  <b><span class="tag" style="--c:#e6e4fd">📝</span>Texto de prueba</b>
+  <textarea id="cmpText" style="min-height:130px">Caminante, son tus huellas
+el camino y nada más;
+caminante, no hay camino,
+se hace camino al andar.</textarea>
+  <div class="seg" id="cmpMode" style="margin-top:10px"><button data-v="poem" class="on">🪶 Poema</button><button data-v="prose">📄 Texto</button></div>
+ </div>
+ <div class="card">
+  <b><span class="tag" style="--c:#fde7d4">🗣️</span>Voces a comparar</b>
+  <p class="mu" style="margin-top:0">Las voces que aún no tienes se descargan la primera vez (60–115 MB cada una). Kokoro descarga además ~90 MB una sola vez para sus 3 voces.</p>
+  <div id="cmpList"></div>
+ </div>
+ <button class="btn big" id="cmpGo">🎧 Generar y comparar</button>
+ <div class="pbar hide" id="cmpProg"><i></i></div>
+ <p class="mu status" id="cmpStatus"></p>
+ <div class="panel hide" id="cmpResPanel"><h2>Escucha y elige</h2><div id="cmpRes"></div></div>
+</section>
+
 <!-- AJUSTES -->
 <section id="v-tools" class="hide">
  <h2>Ajustes</h2>
  <div class="card"><b><span class="tag" style="--c:#ece2ff">🎨</span>Apariencia</b><div class="seg" id="theme"><button data-th="auto">Automático</button><button data-th="light">☀️ Claro</button><button data-th="dark">🌙 Oscuro</button></div></div>
+ <div class="card"><b><span class="tag" style="--c:#dff3fd">☁️</span>Voces de Microsoft Azure</b>
+  <p class="mu" style="margin-top:0">Voces neuronales casi humanas (España, México, Argentina, Colombia…), algunas con estilos de lectura. Necesitan internet y tu propia clave: el texto que conviertas se envía a Microsoft. Azure tiene un plan gratis cada mes; después se paga según la cantidad de texto.</p>
+  <span class="fld">Clave (Key)</span><input type="password" id="azKey" placeholder="Pega aquí tu clave de Azure Speech" autocomplete="off" style="width:100%">
+  <span class="fld">Región</span><input type="text" id="azRegion" placeholder="por ejemplo: eastus" style="width:100%">
+  <div class="btns" style="margin-top:12px"><button class="btn p" id="azSave">Guardar y cargar voces</button><button class="btn" id="azClear">Quitar clave</button></div>
+  <p class="mu status" id="azStatus" style="margin-top:8px"></p>
+  <details class="mu"><summary style="cursor:pointer">¿Cómo consigo la clave?</summary>
+   <ol style="padding-left:18px;margin:8px 0 0">
+    <li>Entra en <b>portal.azure.com</b> con una cuenta de Microsoft (pide una tarjeta para verificar, pero el plan gratis no cobra).</li>
+    <li>Busca <b>"Speech services"</b> → <b>Crear</b>. En "Plan de tarifa" elige <b>Free F0</b>.</li>
+    <li>Cuando se cree, abre el recurso → <b>Claves y punto de conexión</b>. Copia la <b>Clave 1</b> y la <b>Ubicación/Región</b> (por ejemplo <i>eastus</i>).</li>
+   </ol>
+   <p style="margin:8px 0 0">La clave solo se guarda en este navegador. No la compartas.</p>
+  </details>
+ </div>
  <div class="card"><b><span class="tag" style="--c:#ffe9d6">📲</span>Instalar como app</b><p class="mu" id="insttxt">En Chrome: menú ⋮ → <b>Instalar app</b> (o "Agregar a pantalla de inicio" en el celular).</p><button class="btn p hide" id="instb">📲 Instalar VozFlow</button></div>
  <div class="card"><b><span class="tag" style="--c:#d9f5ec">🔒</span>Privacidad</b><p class="mu">Los modelos de IA se descargan la primera vez y quedan guardados en el navegador. Después, tus audios y textos se procesan en tu equipo sin enviarse a ningún servidor.</p></div>
  <div class="card"><b><span class="tag" style="--c:#dde9ff">💡</span>Consejos</b><p class="mu">Para conversaciones o audios con ruido usa la calidad <b>Alta</b>. Funciona mejor en Chrome o Edge.</p></div>
@@ -500,7 +547,7 @@ function collapseRepeats(text) {
   }
   return toks.join(' ');
 }
-window._test = { loopScore, collapseRepeats, splitOnSilence, prepTTS: (...a) => prepTTS(...a), splitText: (...a) => splitText(...a), piecesFor: (...a) => piecesFor(...a), synth: (...a) => synth(...a) };
+window._test = { loopScore, collapseRepeats, splitOnSilence, prepTTS: (...a) => prepTTS(...a), splitText: (...a) => splitText(...a), piecesFor: (...a) => piecesFor(...a), synth: (...a) => synth(...a), wavToFloat: (...a) => wavToFloat(...a), encodeWav: (...a) => encodeWav(...a), fillAzureGroup: () => fillAzureGroup(), voiceNote: () => voiceNote(), curVoice: () => curVoice() };
 
 $('sttBtn').onclick = async () => {
   if (!audioBlob) return;
@@ -623,13 +670,105 @@ function piecesFor(text, mode) {
 // ---------- Voces (Piper naturales y MMS básicas), generadas en el proceso de IA ----------
 async function loadVoice(voice, ui) {
   const [kind, id] = voice.split(':');
+  if (kind === 'azure') { if (!azCfg()) throw new Error('Configura tu clave de Azure en Ajustes'); return; }
   await ai('loadVoice', [kind, id], aiProg(ui));
 }
+
+// ---------- Microsoft Azure (en la nube, con la clave del usuario) ----------
+const azCfg = () => { try { const c = JSON.parse(localStorage.getItem('vf-azure')); return c?.key && c?.region ? c : null; } catch { return null; } };
+const xmlEsc = (s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+function wavToFloat(buf) {
+  const v = new DataView(buf);
+  let p = 12, rate = 24000, bits = 16, ch = 1;
+  while (p + 8 <= v.byteLength) {
+    const id = String.fromCharCode(v.getUint8(p), v.getUint8(p + 1), v.getUint8(p + 2), v.getUint8(p + 3)), size = v.getUint32(p + 4, true);
+    if (id === 'fmt ') { ch = v.getUint16(p + 10, true); rate = v.getUint32(p + 12, true); bits = v.getUint16(p + 22, true); }
+    if (id === 'data') {
+      const n = Math.min(size, v.byteLength - p - 8) / 2 / ch | 0, out = new Float32Array(n);
+      for (let i = 0; i < n; i++) out[i] = v.getInt16(p + 8 + i * 2 * ch, true) / 32768;
+      return { audio: out, rate };
+    }
+    p += 8 + size + (size & 1);
+  }
+  throw new Error('Audio de Azure no válido');
+}
+async function azureTTS(name, style, text, speed, ui) {
+  const cfg = azCfg();
+  if (!cfg) throw new Error('Configura tu clave de Azure en Ajustes');
+  const lang = name.split('-').slice(0, 2).join('-');
+  let inner = `<prosody rate="${Math.round(((speed || 1) - 1) * 100)}%">${xmlEsc(text)}</prosody>`;
+  if (style) inner = `<mstts:express-as style="${xmlEsc(style)}">${inner}</mstts:express-as>`;
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="${lang}"><voice name="${xmlEsc(name)}">${inner}</voice></speak>`;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    let r;
+    try {
+      r = await fetch(`https://${cfg.region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+        method: 'POST', body: ssml,
+        headers: { 'Ocp-Apim-Subscription-Key': cfg.key, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'riff-24khz-16bit-mono-pcm' },
+      });
+    } catch { throw new Error('No hay conexión con Azure (las voces de Azure necesitan internet)'); }
+    if (r.status === 429) { // el plan gratis limita las peticiones por minuto: se espera y se reintenta
+      const wait = (+r.headers.get('retry-after') || 3 * (attempt + 1)) * 1000;
+      if (ui?.st) ui.st.textContent = `Azure pide esperar ${Math.round(wait / 1000)} s (límite del plan gratis)…`;
+      await new Promise((res) => setTimeout(res, wait)); continue;
+    }
+    if (r.status === 401 || r.status === 403) throw new Error('Azure rechazó la clave: revisa la clave y la región en Ajustes');
+    if (!r.ok) throw new Error('Azure respondió con un error (' + r.status + ')');
+    return wavToFloat(await r.arrayBuffer());
+  }
+  throw new Error('Azure: demasiadas peticiones seguidas, espera un minuto');
+}
+async function azureVoices(cfg) {
+  const r = await fetch(`https://${cfg.region}.tts.speech.microsoft.com/cognitiveservices/voices/list`, { headers: { 'Ocp-Apim-Subscription-Key': cfg.key } });
+  if (r.status === 401 || r.status === 403) throw new Error('Clave no válida o región incorrecta');
+  if (!r.ok) throw new Error('Azure respondió con un error (' + r.status + ')');
+  const COUNTRY = { ES: 'España', MX: 'México', AR: 'Argentina', CO: 'Colombia', US: 'EE. UU.', CL: 'Chile', PE: 'Perú', VE: 'Venezuela', CU: 'Cuba', DO: 'Rep. Dominicana', PR: 'Puerto Rico', UY: 'Uruguay', PY: 'Paraguay', BO: 'Bolivia', EC: 'Ecuador', GT: 'Guatemala', HN: 'Honduras', NI: 'Nicaragua', PA: 'Panamá', SV: 'El Salvador', CR: 'Costa Rica', GQ: 'Guinea Ecuatorial' };
+  return (await r.json()).filter(v => v.Locale.startsWith('es-') && !v.ShortName.includes(':'))
+    .map(v => ({ n: v.ShortName, label: `${v.DisplayName} · ${COUNTRY[v.Locale.split('-')[1]] || v.Locale} · ${v.Gender === 'Female' ? 'mujer' : 'hombre'}${v.StyleList?.length ? ' · con estilos' : ''}`, styles: v.StyleList || [], loc: v.Locale }))
+    .sort((a, b) => (a.loc === 'es-ES' ? 0 : a.loc === 'es-MX' ? 1 : 2) - (b.loc === 'es-ES' ? 0 : b.loc === 'es-MX' ? 1 : 2) || a.label.localeCompare(b.label));
+}
+function fillAzureGroup() {
+  const g = $('azureGroup'), cfg = azCfg();
+  g.innerHTML = '';
+  if (!cfg?.voices?.length) { g.label = '☁️ Microsoft Azure: configúrala en Ajustes'; return; }
+  g.label = `☁️ Microsoft Azure (${cfg.voices.length} voces, necesita internet)`;
+  cfg.voices.forEach(v => g.appendChild(new Option(v.label, 'azure:' + v.n)));
+}
+const STYLE_ES = { narration: 'narración', 'narration-professional': 'narración profesional', 'narration-relaxed': 'narración relajada', cheerful: 'alegre', sad: 'triste', calm: 'tranquilo', gentle: 'suave', serious: 'serio', angry: 'enfadado', excited: 'emocionado', friendly: 'amable', hopeful: 'esperanzado', empathetic: 'empático', fearful: 'con miedo', disgruntled: 'molesto', embarrassed: 'avergonzado', affectionate: 'cariñoso', lyrical: 'lírico (poesía)', whispering: 'susurrando', shouting: 'gritando', terrified: 'aterrado', unfriendly: 'antipático', chat: 'conversación', newscast: 'noticias', 'customerservice': 'atención al cliente', assistant: 'asistente', depressed: 'deprimido', envious: 'envidioso', poetry: 'poesía' };
+function fillAzStyles() {
+  const v = $('ttsLang').value, cfg = azCfg();
+  const info = v.startsWith('azure:') && cfg?.voices?.find(x => 'azure:' + x.n === v);
+  $('azStyleBox').classList.toggle('hide', !(info && info.styles.length));
+  if (!info) return;
+  const sel = $('azStyle'), prev = sel.value;
+  sel.innerHTML = '';
+  sel.add(new Option('Normal', ''));
+  info.styles.forEach(s => sel.add(new Option(STYLE_ES[s] ? `${STYLE_ES[s][0].toUpperCase()}${STYLE_ES[s].slice(1)}` : s, s)));
+  sel.value = [...sel.options].some(o => o.value === prev) ? prev : (info.styles.includes('lyrical') && ttsMode?.() === 'poem' ? 'lyrical' : '');
+}
+{
+  const c = (() => { try { return JSON.parse(localStorage.getItem('vf-azure')) || {}; } catch { return {}; } })();
+  $('azKey').value = c.key || ''; $('azRegion').value = c.region || '';
+}
+$('azSave').onclick = async () => {
+  const key = $('azKey').value.trim(), region = $('azRegion').value.trim().toLowerCase().replace(/\s+/g, '');
+  if (!key || !region) { $('azStatus').textContent = 'Pon la clave y la región.'; return; }
+  $('azSave').disabled = true; $('azStatus').textContent = 'Comprobando la clave…';
+  try {
+    const voices = await azureVoices({ key, region });
+    localStorage.setItem('vf-azure', JSON.stringify({ key, region, voices }));
+    fillAzureGroup(); voiceNote();
+    $('azStatus').textContent = `✅ Listo: ${voices.length} voces en español. Elígelas en Voz o en Comparar voces.`;
+  } catch (e) { $('azStatus').textContent = '⚠️ ' + e.message; }
+  finally { $('azSave').disabled = false; }
+};
+$('azClear').onclick = () => { localStorage.removeItem('vf-azure'); $('azKey').value = ''; $('azRegion').value = ''; fillAzureGroup(); voiceNote(); $('azStatus').textContent = 'Clave quitada de este navegador.'; };
 
 // Genera un trozo de voz con la voz elegida → { audio: Float32Array, rate }
 async function synth(voice, text, speed, ui) {
   const [kind, id, spk] = voice.split(':');
-  if (!/\p{L}/u.test(text)) return { audio: new Float32Array(0), rate: kind === 'piper' ? 22050 : 16000 };
+  if (!/\p{L}/u.test(text)) return { audio: new Float32Array(0), rate: { piper: 22050, mms: 16000 }[kind] || 24000 };
+  if (kind === 'azure') return azureTTS(id, spk || '', text, speed, ui);
   return ai('tts', [kind, id, +(spk || 0), kind === 'mms' ? prepTTS(text, id) : text, speed || 1], aiProg(ui));
 }
 
@@ -639,17 +778,27 @@ const ttsMode = seg('ttsMode', (v) => {
   if (v === 'poem' && !$('ttsIn').value.trim()) $('ttsIn').placeholder = 'Pega el poema respetando los versos (un verso por línea) y deja una línea en blanco entre estrofas…';
 });
 $('ttsSpeed').oninput = () => $('speedVal').textContent = Number($('ttsSpeed').value).toFixed(2);
+const VOICE_NOTE = {
+  piper: 'Voz natural. La primera vez descarga ~65 MB (Daniela ~115 MB) más 18 MB de pronunciación compartidos; después funciona sin internet.',
+  kokoro: 'Modelo más moderno, en prueba para español. La primera vez descarga ~90 MB (compartidos por sus 3 voces); después funciona sin internet.',
+  azure: 'Voz en la nube de Microsoft: muy natural, pero necesita internet y envía el texto a Microsoft. Usa tu clave (plan gratis mensual y luego de pago).',
+  mms: 'Voz básica y más robótica, pero ligera (~30 MB). Útil para otros idiomas.',
+};
 function voiceNote() {
-  const piper = $('ttsLang').value.startsWith('piper');
-  $('speedBox').classList.toggle('hide', !piper);
-  $('voiceNote').textContent = piper ? 'Voz natural. La primera vez descarga ~65 MB (más 18 MB de pronunciación compartidos); después funciona sin internet.' : 'Voz básica y más robótica, pero ligera (~30 MB). Útil para otros idiomas.';
+  const kind = $('ttsLang').value.split(':')[0];
+  $('speedBox').classList.toggle('hide', kind === 'mms');
+  $('voiceNote').textContent = VOICE_NOTE[kind] || '';
+  fillAzStyles();
 }
+// Voz elegida en la pantalla Voz (con el estilo de lectura si es de Azure)
+const curVoice = () => { const v = $('ttsLang').value; return v.startsWith('azure:') && !$('azStyleBox').classList.contains('hide') && $('azStyle').value ? v + ':' + $('azStyle').value : v; };
+fillAzureGroup();
 $('ttsLang').onchange = () => { voiceNote(); if ($('ttsBtn').disabled) toast('La nueva voz se usará la próxima vez que generes'); try { localStorage.setItem('vf-voz', $('ttsLang').value); } catch {} };
 { const v = localStorage.getItem('vf-voz'); if (v && [...$('ttsLang').options].some(o => o.value === v)) $('ttsLang').value = v; voiceNote(); }
 
 $('previewBtn').onclick = async () => {
   if (bkLoop) { toast('Pausa el audiolibro antes de probar voces'); return; }
-  const btn = $('previewBtn'), st = $('ttsStatus'), voice = $('ttsLang').value, ui = { progId: 'ttsProg', st };
+  const btn = $('previewBtn'), st = $('ttsStatus'), voice = curVoice(), ui = { progId: 'ttsProg', st };
   btn.disabled = true;
   try {
     const sample = voice.includes('eng') ? 'Hello! This is how my voice sounds.' : voice.includes('por') ? 'Olá! Assim soa a minha voz.' : voice.includes('fra') ? 'Bonjour ! Voici ma voix.' : voice.includes('deu') ? 'Hallo! So klingt meine Stimme.' : 'Hola. Así suena mi voz, ¿te gusta para leer tus textos?';
@@ -658,6 +807,67 @@ $('previewBtn').onclick = async () => {
     st.textContent = '';
   } catch (e) { console.error(e); st.textContent = 'Error: ' + e.message; }
   finally { btn.disabled = false; progHide('ttsProg'); }
+};
+
+// ---------- Comparar voces ----------
+const cmpMode = seg('cmpMode');
+const CMP_DEFAULT = ['piper:es_ES-sharvard-medium:1', 'piper:es_AR-daniela-high', 'piper:es_MX-claude-high', 'kokoro:ef_dora', 'kokoro:em_alex'];
+function renderCmpList() {
+  const el = $('cmpList'), checked = new Set(JSON.parse(localStorage.getItem('vf-cmp') || 'null') || CMP_DEFAULT);
+  el.innerHTML = '';
+  for (const g of $('ttsLang').querySelectorAll('optgroup')) {
+    const opts = [...g.querySelectorAll('option')].filter(o => !o.value.startsWith('mms:'));
+    if (!opts.length) continue;
+    const h = document.createElement('div'); h.className = 'fld'; h.textContent = g.label; el.appendChild(h);
+    for (const o of opts) {
+      const row = document.createElement('label'); row.className = 'row ch'; row.style.padding = '8px 4px';
+      row.innerHTML = `<input type="checkbox" value="${o.value}" ${checked.has(o.value) ? 'checked' : ''}><div><b style="font-weight:600;font-size:14.5px"></b></div>`;
+      row.querySelector('b').textContent = o.textContent;
+      el.appendChild(row);
+    }
+  }
+  if (!azCfg()) { const p = document.createElement('p'); p.className = 'mu'; p.innerHTML = '☁️ Para comparar también las voces de Microsoft Azure, pon tu clave en <b>Ajustes</b>.'; el.appendChild(p); }
+}
+$('cmpOpen').onclick = () => { show('cmp'); renderCmpList(); };
+$('cmpBack').onclick = () => go('tts');
+
+$('cmpGo').onclick = async () => {
+  if (bkLoop) { toast('Pausa el audiolibro antes de comparar voces'); return; }
+  const voices = [...$('cmpList').querySelectorAll('input:checked')].map(i => i.value);
+  const text = $('cmpText').value.trim(), st = $('cmpStatus'), ui = { progId: 'cmpProg', st };
+  if (!voices.length) { toast('Marca al menos una voz'); return; }
+  if (!text) { toast('Escribe un texto de prueba'); return; }
+  try { localStorage.setItem('vf-cmp', JSON.stringify(voices)); } catch {}
+  const btn = $('cmpGo'); btn.disabled = true;
+  const res = $('cmpRes'); res.innerHTML = ''; $('cmpResPanel').classList.remove('hide');
+  const pieces = piecesFor(text, cmpMode()), speed = cmpMode() === 'poem' ? 0.9 : 1;
+  for (let k = 0; k < voices.length; k++) {
+    const v = voices[k], name = $('ttsLang').querySelector(`option[value="${v}"]`)?.textContent || v;
+    const row = document.createElement('div'); row.className = 'card'; row.style.cssText = 'box-shadow:none;border:1px solid var(--bd);margin:8px 0';
+    row.innerHTML = `<b style="font-size:15px;margin-bottom:4px"></b><p class="mu" style="margin:0">Generando…</p>`;
+    row.querySelector('b').textContent = `${k + 1}. ${name}`;
+    res.appendChild(row);
+    try {
+      st.textContent = `Voz ${k + 1} de ${voices.length}: ${name}…`;
+      await loadVoice(v, ui);
+      st.textContent = `Voz ${k + 1} de ${voices.length}: ${name}…`;
+      const t0 = performance.now(), all = []; let rate = 22050;
+      for (const p of pieces) { const o = await synth(v, p.t, speed, ui); rate = o.rate; all.push(o.audio, new Float32Array(Math.round(rate * p.pause))); }
+      const total = new Float32Array(all.reduce((n, a) => n + a.length, 0)); let off = 0; for (const a of all) { total.set(a, off); off += a.length; }
+      const secs = (performance.now() - t0) / 1000;
+      row.querySelector('p').textContent = `${(total.length / rate).toFixed(1)} s de audio · generado en ${secs.toFixed(1)} s`;
+      const au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(encodeWav(total, rate)); row.appendChild(au);
+      au.onplay = () => res.querySelectorAll('audio').forEach(x => x !== au && x.pause());
+      const use = document.createElement('button'); use.className = 'btn p'; use.style.marginTop = '8px'; use.textContent = '✔ Usar esta voz';
+      use.onclick = () => { $('ttsLang').value = v; $('ttsLang').onchange(); toast('Voz elegida: ' + name); go('tts'); };
+      row.appendChild(use);
+    } catch (e) {
+      console.error(e); row.querySelector('p').textContent = '⚠️ ' + e.message;
+    }
+  }
+  progHide('cmpProg');
+  st.textContent = '✅ Listo. Escucha cada una y toca "Usar esta voz" en la que más te guste.';
+  btn.disabled = false;
 };
 
 $('ttsBtn').onclick = async () => {
@@ -682,7 +892,7 @@ $('ttsBtn').onclick = async () => {
   const btn = $('ttsBtn'); btn.disabled = true;
   try {
     st.textContent = 'Preparando…';
-    const voice = $('ttsLang').value, speed = +$('ttsSpeed').value, ui = { progId: 'ttsProg', st };
+    const voice = curVoice(), speed = +$('ttsSpeed').value, ui = { progId: 'ttsProg', st };
     await loadVoice(voice, ui);
     const pieces = piecesFor(text, ttsMode());
     const all = []; let rate = 16000;

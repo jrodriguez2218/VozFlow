@@ -1,14 +1,17 @@
-// Proceso aparte para la IA (Whisper, MMS y Piper).
+// Proceso aparte para la IA (Whisper, MMS, Piper y Kokoro).
 // Así la pantalla nunca se congela mientras transcribe o genera voz.
 const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1';
 const ORT = 'https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/';
-const PIPER_HF = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/';
-const PIPER_PATH = {
-  'es_ES-sharvard-medium': 'es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx',
-  'es_ES-davefx-medium': 'es/es_ES/davefx/medium/es_ES-davefx-medium.onnx',
-  'es_MX-claude-high': 'es/es_MX/claude/high/es_MX-claude-high.onnx',
-  'es_MX-ald-medium': 'es/es_MX/ald/medium/es_MX-ald-medium.onnx',
+const DS = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/';
+const RH = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/';
+const PIPER_URL = {
+  'es_ES-sharvard-medium': DS + 'es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx',
+  'es_ES-davefx-medium': DS + 'es/es_ES/davefx/medium/es_ES-davefx-medium.onnx',
+  'es_MX-claude-high': DS + 'es/es_MX/claude/high/es_MX-claude-high.onnx',
+  'es_MX-ald-medium': DS + 'es/es_MX/ald/medium/es_MX-ald-medium.onnx',
+  'es_AR-daniela-high': RH + 'es/es_AR/daniela/high/es_AR-daniela-high.onnx',
 };
+const KOKORO = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 const PHON = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
 const PHON_JS = 'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/dist/piper-o91UDS6e.js';
 // Con aislamiento (cabeceras del service worker) se pueden usar varios núcleos
@@ -103,15 +106,11 @@ async function piperVoice(id, P) {
   if (piperCur?.id === id) return piperCur;
   ensureOrt();
   const say = (what) => (loaded, total) => total && P({ type: 'dl', what, loaded, total });
-  if (!phonUrls) {
-    const wasm = await fetchCached(PHON + '.wasm', say('la pronunciación'));
-    const data = await fetchCached(PHON + '.data', say('el diccionario de pronunciación'));
-    phonUrls = { wasm: URL.createObjectURL(wasm), data: URL.createObjectURL(data) };
-  }
-  const path = PIPER_PATH[id];
-  if (!path) throw new Error('Voz desconocida');
-  const cfg = JSON.parse(await (await fetchCached(PIPER_HF + path + '.json')).text());
-  const model = await fetchCached(PIPER_HF + path, say('la voz'));
+  await ensurePhon(P);
+  const url = PIPER_URL[id];
+  if (!url) throw new Error('Voz desconocida');
+  const cfg = JSON.parse(await (await fetchCached(url + '.json')).text());
+  const model = await fetchCached(url, say('la voz'));
   P({ type: 'status', text: 'Preparando la voz…', busy: true });
   if (piperCur) { try { await piperCur.session.release(); } catch {} piperCur = null; }
   const session = await ort.InferenceSession.create(await model.arrayBuffer(), { executionProviders: ['wasm'] });
@@ -119,7 +118,16 @@ async function piperVoice(id, P) {
   return (piperCur = { id, cfg, session });
 }
 
+async function ensurePhon(P) {
+  if (phonUrls) return;
+  const say = (what) => (loaded, total) => total && P({ type: 'dl', what, loaded, total });
+  const wasm = await fetchCached(PHON + '.wasm', say('la pronunciación'));
+  const data = await fetchCached(PHON + '.data', say('el diccionario de pronunciación'));
+  phonUrls = { wasm: URL.createObjectURL(wasm), data: URL.createObjectURL(data) };
+}
+
 // El pronunciador se carga una sola vez (antes se recargaba en cada frase: 18 MB cada vez)
+// Devuelve { phoneme_ids, phonemes } (los fonemas IPA de eSpeak, frase a frase)
 async function phonemize(text, lang) {
   const input = ['-l', lang, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data'];
   if (!phonMod) {
@@ -135,14 +143,16 @@ async function phonemize(text, lang) {
     try { phonMod.callMain(input); } catch (e) { reject(e); }
   });
   phonResolve = null;
-  return JSON.parse(line).phoneme_ids;
+  return JSON.parse(line);
+}
+async function phon(text, lang) {
+  try { return await phonemize(text, lang); }
+  catch (e) { phonMod = null; return phonemize(text, lang); } // si falla, se recrea
 }
 
 async function piper(id, spk, text, speed, P) {
   const v = await piperVoice(id, P), inf = v.cfg.inference;
-  let ids;
-  try { ids = await phonemize(text, v.cfg.espeak.voice); }
-  catch (e) { phonMod = null; ids = await phonemize(text, v.cfg.espeak.voice); } // si falla, se recrea
+  const ids = (await phon(text, v.cfg.espeak.voice)).phoneme_ids;
   const feeds = {
     input: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
     input_lengths: new ort.Tensor('int64', BigInt64Array.from([ids.length], BigInt)),
@@ -153,12 +163,65 @@ async function piper(id, spk, text, speed, P) {
   return { audio: output.data, rate: v.cfg.audio.sample_rate };
 }
 
+// ---------- Kokoro (voces en español: ef_dora, em_alex, em_santa) ----------
+let kok = null;
+const kokVoices = {};
+async function kokoroLoad(P) {
+  if (kok) return kok;
+  const { StyleTextToSpeech2Model, AutoTokenizer } = await tf();
+  await ensurePhon(P);
+  P({ type: 'status', text: 'Preparando Kokoro…', busy: true });
+  const files = {};
+  const progress_callback = (p) => {
+    if (p.status === 'progress' && p.total) {
+      files[p.file] = [p.loaded, p.total];
+      const [l, t] = Object.values(files).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
+      P({ type: 'dl', what: 'Kokoro', loaded: l, total: t });
+    }
+  };
+  const [model, tokenizer] = await Promise.all([
+    StyleTextToSpeech2Model.from_pretrained(KOKORO, { dtype: 'q8', device: 'wasm', progress_callback }),
+    AutoTokenizer.from_pretrained(KOKORO, { progress_callback }),
+  ]);
+  P({ type: 'ready' });
+  return (kok = { model, tokenizer });
+}
+async function kokoroVoice(id, P) {
+  if (kokVoices[id]) return kokVoices[id];
+  const blob = await fetchCached(`https://huggingface.co/${KOKORO}/resolve/main/voices/${id}.bin`, (l, t) => t && P({ type: 'dl', what: 'la voz', loaded: l, total: t }));
+  return (kokVoices[id] = new Float32Array(await blob.arrayBuffer()));
+}
+async function kokoro(id, text, speed, P) {
+  const { model, tokenizer } = await kokoroLoad(P);
+  const voice = await kokoroVoice(id, P);
+  const { Tensor } = await tf();
+  // Fonemas en español con eSpeak (el mismo pronunciador de Piper), tal cual: Kokoro los conoce todos
+  const r = await phon(text, 'es');
+  // Mismas equivalencias que usa Kokoro con eSpeak (diptongos y africadas en un solo símbolo)
+  let phonemes = (Array.isArray(r.phonemes) ? r.phonemes.join(' ') : r.phonemes).trim();
+  for (const [a, b] of [['aɪ', 'I'], ['aʊ', 'W'], ['eɪ', 'A'], ['oʊ', 'O'], ['ɔɪ', 'Y'], ['tʃ', 'ʧ'], ['dʒ', 'ʤ'], ['ts', 'ʦ'], ['dz', 'ʣ']]) phonemes = phonemes.split(a).join(b);
+  phonemes = phonemes.replace(/([.!?;:,])(?=\S)/g, '$1 ');
+  const { input_ids } = tokenizer(phonemes, { truncation: true });
+  const n = input_ids.dims.at(-1);
+  const off = 256 * Math.min(Math.max(n - 2, 0), 509);
+  const { waveform } = await model({
+    input_ids,
+    style: new Tensor('float32', voice.slice(off, off + 256), [1, 256]),
+    speed: new Tensor('float32', [speed || 1], [1]),
+  });
+  return { audio: waveform.data, rate: 24000 };
+}
+
 // ---------- Mensajes ----------
 const API = {
   info: async () => ({ isolated: self.crossOriginIsolated, threads: THREADS, gpu: !!self.navigator.gpu }),
   asr: (model, audio, opts, P) => asr(model, audio, opts, P),
-  loadVoice: async (kind, id, P) => { if (kind === 'piper') await piperVoice(id, P); else await getPipe('text-to-speech', id, P); },
-  tts: (kind, id, spk, text, speed, P) => kind === 'piper' ? piper(id, spk, text, speed, P) : mms(id, text, P),
+  loadVoice: async (kind, id, P) => {
+    if (kind === 'piper') await piperVoice(id, P);
+    else if (kind === 'kokoro') { await kokoroLoad(P); await kokoroVoice(id, P); }
+    else await getPipe('text-to-speech', id, P);
+  },
+  tts: (kind, id, spk, text, speed, P) => kind === 'piper' ? piper(id, spk, text, speed, P) : kind === 'kokoro' ? kokoro(id, text, speed, P) : mms(id, text, P),
 };
 let chain = Promise.resolve(); // una tarea de IA a la vez
 self.onmessage = ({ data: { id, fn, args } }) => {
