@@ -88,6 +88,13 @@ audio{width:100%;margin-top:12px;height:42px}
 .pbar.ind i{width:35%;animation:ind 1.2s infinite ease-in-out}
 @keyframes ind{0%{margin-left:-35%}100%{margin-left:100%}}
 .status{min-height:19px;margin:0 0 10px}
+.reader{max-height:320px;overflow:auto;line-height:1.75;font-size:16.5px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);margin-top:10px}
+.reader span{cursor:pointer;border-radius:6px;padding:1px 2px;transition:background .25s,color .25s}
+.reader span:hover{background:var(--ic)}
+.reader span.past{color:var(--mu)}
+.reader span.on{background:var(--acs);color:var(--tx);box-shadow:0 0 0 2px var(--acs)}
+.reader .tm{display:block;font-size:12px;color:var(--mu);margin-top:6px;cursor:default}
+.reader p{margin:0 0 12px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:#172033f2;color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;font-weight:500;z-index:40;max-width:90vw;text-align:center;pointer-events:none;box-shadow:0 8px 24px #0004;animation:tin .2s ease-out}
 @keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
 .ch{cursor:default}.ch:active{background:none}
@@ -144,7 +151,8 @@ audio{width:100%;margin-top:12px;height:42px}
  <div class="card">
   <b><span class="tag" style="--c:#dcf5e5">📝</span>Transcripción</b>
   <textarea id="sttOut" placeholder="Aquí aparecerá el texto…"></textarea>
-  <div class="btns" style="margin-top:10px"><button class="btn" id="copyBtn">📋 Copiar</button><button class="btn" id="sttShare">📤 Compartir</button><button class="btn" id="txtBtn">⬇️ .txt</button><button class="btn" id="toTtsBtn">🔊 Escuchar</button></div>
+  <details id="sttReadBox" class="hide" style="margin-top:10px"><summary class="mu" style="cursor:pointer">📖 Seguir con el audio (toca una frase para saltar a ese momento)</summary><div class="reader" id="sttReader"></div></details>
+  <div class="btns" style="margin-top:10px"><button class="btn" id="copyBtn">📋 Copiar</button><button class="btn" id="sttShare">📤 Compartir</button><button class="btn" id="txtBtn">⬇️ .txt</button><button class="btn hide" id="srtBtn">🎬 Subtítulos .srt</button><button class="btn" id="toTtsBtn">🔊 Escuchar</button></div>
  </div>
 </section>
 
@@ -205,6 +213,7 @@ audio{width:100%;margin-top:12px;height:42px}
  <div class="card hide" id="ttsResult">
   <b><span class="tag" style="--c:#dcf5e5">🎵</span>Tu audio</b>
   <audio id="ttsAudio" controls></audio>
+  <div class="reader" id="ttsReader"></div>
   <div class="btns" style="margin-top:10px"><button class="btn p" id="ttsShare">📤 Compartir (WhatsApp…)</button><a id="wavLink" class="btn" download="audio.wav">⬇️ Descargar .wav</a></div>
  </div>
 </section>
@@ -234,7 +243,7 @@ audio{width:100%;margin-top:12px;height:42px}
   <button class="btn big" id="bkGo">▶️ Generar audiolibro</button>
   <div class="pbar hide" id="bkProg"><i></i></div>
   <p class="mu status" id="bkStatus"></p>
-  <div class="card hide" id="bkPlayer"><b><span class="tag" style="--c:#dcf5e5">🎧</span><span id="bkNow"></span></b><audio id="bkAudio" controls></audio></div>
+  <div class="card hide" id="bkPlayer"><b><span class="tag" style="--c:#dcf5e5">🎧</span><span id="bkNow"></span></b><audio id="bkAudio" controls></audio><div class="reader" id="bkReader"></div></div>
   <div class="panel"><h2>Capítulos <button id="bkAll">Marcar todos</button></h2><div id="bkCh"></div></div>
   <button class="btn big" id="bkZip" disabled style="margin-top:14px">📦 Descargar todo (.zip)</button>
  </div>
@@ -430,7 +439,7 @@ function download(blob, name) {
 const sttModel = seg('sttModel');
 let audioBlob = null;
 function setAudio(blob, label) {
-  audioBlob = blob;
+  audioBlob = blob; lastSegs = null; $('srtBtn').classList.add('hide'); $('sttReadBox').classList.add('hide');
   $('sttAudio').src = URL.createObjectURL(blob);
   $('sttAudio').classList.remove('hide');
   $('sttBtn').disabled = false;
@@ -568,10 +577,10 @@ $('sttBtn').onclick = async () => {
       base,
       { ...base, no_repeat_ngram_size: 4, repetition_penalty: 1.15 },
       { ...base, no_repeat_ngram_size: 3, repetition_penalty: 1.3, do_sample: true, temperature: 0.4 },
-    ];
+    ].map(o => ({ ...o, return_timestamps: true }));
     // Cada fragmento se manda como copia propia al proceso de IA
     const run = (chunk, opts) => ai('asr', [model, chunk.slice(), opts], onP);
-    const out = [];
+    const out = [], segs = [];
     $('sttOut').value = '';
     let tFirst = 0;
     for (let i = 0; i < chunks.length; i++) {
@@ -582,15 +591,26 @@ $('sttBtn').onclick = async () => {
       let best = null;
       for (let a = 0; a < attempts.length; a++) {
         if (a > 0) st.textContent = `Fragmento ${i + 1}: corrigiendo repeticiones (intento ${a + 1})…`;
-        const text = (await run(chunks[i], attempts[a])).trim();
+        const r = await run(chunks[i], attempts[a]), text = r.text.trim();
         const score = loopScore(text);
-        if (!best || score < best.score) best = { text, score };
+        if (!best || score < best.score) best = { text, score, chunks: r.chunks };
         if (score === 0) break;
       }
+      // Frases con su momento en el audio completo
+      const off = (chunks[i].byteOffset - audio.byteOffset) / 4 / 16000, dur = chunks[i].length / 16000;
+      const cs = best.chunks.length ? best.chunks : [{ t: best.text, s: 0, e: dur }];
+      for (const c of cs) {
+        const t = collapseRepeats(c.t.trim());
+        if (t) segs.push({ t, s: off + (c.s ?? 0), e: off + Math.min(c.e ?? dur, dur) });
+      }
       out.push(collapseRepeats(best.text));
-      $('sttOut').value = out.join(' ').trim();
+      $('sttOut').value = segs.map(x => x.t).join(' ');
     }
-    $('sttOut').value = collapseRepeats(out.join(' ').trim());
+    const fine = segs.length ? refineSegs(segs, audio) : [];
+    $('sttOut').value = fine.length ? paragraphsFrom(fine) : collapseRepeats(out.join(' ').trim());
+    lastSegs = fine;
+    $('srtBtn').classList.toggle('hide', !fine.length);
+    if (fine.length) { $('sttReadBox').classList.remove('hide'); const br = paraBreaks(fine); attachReader($('sttReader'), $('sttAudio'), fine.map((x, k) => ({ ...x, br: br[k] ? 2 : 0 })), true); }
     saveRecent('stt', $('sttOut').value);
     st.textContent = `✅ Listo en ${((performance.now() - t0) / 1000).toFixed(1)} s (${chunks.length} fragmento${chunks.length > 1 ? 's' : ''}).`;
     toast('Transcripción lista');
@@ -602,6 +622,120 @@ $('sttBtn').onclick = async () => {
     btn.disabled = false;
   }
 };
+
+// Párrafos: se empieza uno nuevo tras un silencio largo, o al terminar una frase si el párrafo ya es largo
+let lastSegs = null;
+// Whisper agrupa varias frases en un bloque: se separan en frases y se ajusta cada límite al silencio real del audio
+function refineSegs(segs, audio) {
+  const sr = 16000, fr = 320, nF = Math.floor(audio.length / fr), en = new Float32Array(nF);
+  for (let f = 0; f < nF; f++) { let e = 0; for (let k = f * fr; k < (f + 1) * fr; k++) e += audio[k] * audio[k]; en[f] = Math.sqrt(e / fr); }
+  const srt = Float32Array.from(en).sort(), thr = Math.max(0.002, srt[nF * 0.2 | 0] * 1.8, srt[nF * 0.9 | 0] * 0.06);
+  const out = [];
+  for (const x of segs) {
+    const parts = (x.t.match(/[^.!?…]+(?:[.!?…]+["»”]?|$)/g) || [x.t]).map(p => p.trim()).filter(Boolean);
+    const tot = parts.reduce((n, p) => n + p.length, 0); let t = x.s;
+    for (const p of parts) {
+      const d = (x.e - x.s) * p.length / tot, l = out[out.length - 1];
+      // Whisper a veces corta un bloque a mitad de frase: se une con su continuación
+      if (l && !/[.!?…]["»”]?$/.test(l.t) && (l.t + p).length <= 200) { l.t += ' ' + p; l.e = t + d; }
+      else out.push({ t: p, s: t, e: t + d, gap: 0 });
+      t += d;
+    }
+  }
+  const W = Math.round(0.8 * sr / fr);
+  for (let i = 1; i < out.length; i++) {
+    const b = Math.round(out[i].s * sr / fr); let best = null;
+    for (let f = Math.max(0, b - W); f < Math.min(nF, b + W); f++) {
+      if (en[f] >= thr) continue;
+      let a = f, z = f; while (a > 0 && en[a - 1] < thr) a--; while (z < nF - 1 && en[z + 1] < thr) z++;
+      if (!best || z - a > best.z - best.a) best = { a, z };
+      f = z;
+    }
+    if (!best) continue;
+    const a = best.a * fr / sr, z = (best.z + 1) * fr / sr;
+    out[i].gap = z - a;
+    if (out[i].gap >= 0.15 && a > out[i - 1].s && z < out[i].e) { out[i - 1].e = a; out[i].s = z; }
+  }
+  return out;
+}
+// Párrafo nuevo tras un silencio largo, o al acabar una frase si el párrafo ya es largo
+function paraBreaks(segs) {
+  let len = 0;
+  return segs.map((x, i) => {
+    const endS = i && /[.!?…]["»”]?$/.test(segs[i - 1].t);
+    const brk = i > 0 && (x.gap >= 0.7 || (endS && len > 350 && (x.gap >= 0.3 || len > 600)));
+    len = brk || !i ? x.t.length : len + x.t.length;
+    return brk;
+  });
+}
+function paragraphsFrom(segs) {
+  const br = paraBreaks(segs);
+  return segs.map((x, i) => (i ? (br[i] ? '\n\n' : ' ') : '') + x.t).join('').replace(/ +([,.;:!?])/g, '$1');
+}
+// Subtítulos .srt: máximo 2 líneas de 42 caracteres por subtítulo
+const srtTime = (t) => { const ms = Math.max(0, Math.round(t * 1000)), p = (n, l = 2) => String(n).padStart(l, '0'); return `${p(ms / 3600000 | 0)}:${p((ms / 60000 | 0) % 60)}:${p((ms / 1000 | 0) % 60)},${p(ms % 1000, 3)}`; };
+function wrap2(t) {
+  if (t.length <= 42) return t;
+  const mid = t.length / 2; let best = -1;
+  for (let i = 0; i < t.length; i++) if (t[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+  return best < 0 ? t : t.slice(0, best) + '\n' + t.slice(best + 1);
+}
+function toSrt(segs0) {
+  // Frases cortas seguidas se juntan en un mismo subtítulo (si caben en 2 líneas y duran menos de 6 s)
+  const segs = [];
+  for (const x of segs0) {
+    const l = segs[segs.length - 1];
+    if (l && (l.t + ' ' + x.t).length <= 84 && x.gap < 0.5 && x.e - l.s <= 6) { l.t += ' ' + x.t; l.e = x.e; } else segs.push({ ...x });
+  }
+  const cues = [];
+  for (const x of segs) {
+    const words = x.t.split(/\s+/).filter(Boolean), n = Math.ceil(x.t.length / 84), per = x.t.length / n, groups = [];
+    let cur = '';
+    for (const w of words) { if (cur && groups.length < n - 1 && (cur + ' ' + w).length > per + 6) { groups.push(cur); cur = ''; } cur = cur ? cur + ' ' + w : w; }
+    if (cur) groups.push(cur);
+    const dur = Math.max(0.6, x.e - x.s), tot = groups.reduce((n, g) => n + g.length + 1, 0); let t = x.s;
+    for (const g of groups) { const d = dur * (g.length + 1) / tot; cues.push({ s: t, e: t + d, t: wrap2(g) }); t += d; }
+  }
+  return cues.map((c, i) => `${i + 1}\n${srtTime(c.s)} --> ${srtTime(Math.max(c.e, c.s + 0.5))}\n${c.t}\n`).join('\n');
+}
+$('srtBtn').onclick = () => {
+  if (!lastSegs?.length) return;
+  const base = (audioBlob?.name || 'transcripcion').replace(/\.[^.]+$/, '');
+  download(new Blob([toSrt(lastSegs)], { type: 'application/x-subrip;charset=utf-8' }), base + '.srt');
+  toast('🎬 Subtítulos descargados');
+};
+
+// ---------- Lectura resaltada: la frase que suena se ilumina; tocar una frase salta a ese momento ----------
+function attachReader(box, audioEl, items, showTimes) {
+  box.innerHTML = '';
+  let p = document.createElement('p'); box.appendChild(p);
+  const spans = items.map((it, k) => {
+    if (k && it.br) { if (it.br === 2) { p = document.createElement('p'); box.appendChild(p); } else p.appendChild(document.createElement('br')); }
+    else if (k) p.appendChild(document.createTextNode(' '));
+    const sp = document.createElement('span'); sp.textContent = it.t;
+    if (showTimes) sp.title = srtTime(it.s).slice(0, 8);
+    sp.onclick = () => { audioEl.currentTime = it.s + 0.01; audioEl.play().catch(() => {}); };
+    p.appendChild(sp); return sp;
+  });
+  let cur = -1, userScroll = 0, raf = 0;
+  box.onscroll = () => { if (!box._auto) userScroll = performance.now(); box._auto = false; };
+  const tick = () => {
+    const t = audioEl.currentTime;
+    let k = cur >= 0 && items[cur] && t >= items[cur].s && t < (items[cur + 1]?.s ?? Infinity) ? cur : items.findIndex((it, j) => t >= it.s && t < (items[j + 1]?.s ?? Infinity));
+    if (k !== cur) {
+      spans.forEach((sp, j) => { sp.classList.toggle('on', j === k); sp.classList.toggle('past', k >= 0 && j < k); });
+      cur = k;
+      if (k >= 0 && performance.now() - userScroll > 3000) {
+        const sp = spans[k], top = sp.offsetTop - box.offsetTop - box.clientHeight / 3;
+        box._auto = true; box.scrollTo({ top, behavior: 'smooth' });
+      }
+    }
+    if (!audioEl.paused) raf = requestAnimationFrame(tick);
+  };
+  audioEl.onplay = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+  audioEl.onseeked = audioEl.onpause = () => tick();
+  tick();
+}
 
 $('copyBtn').onclick = async () => { await navigator.clipboard.writeText($('sttOut').value); toast('Texto copiado'); };
 $('txtBtn').onclick = () => download(new Blob([$('sttOut').value], { type: 'text/plain;charset=utf-8' }), 'transcripcion.txt');
@@ -940,18 +1074,21 @@ $('ttsBtn').onclick = async () => {
     const voice = curVoice(), speed = +$('ttsSpeed').value, ui = { progId: 'ttsProg', st };
     await loadVoice(voice, ui);
     const pieces = piecesFor(text, ttsMode(), 2, voice);
-    const all = []; let rate = 16000;
+    const all = [], marks = []; let rate = 16000, pos = 0;
     for (let i = 0; i < pieces.length; i++) {
       prog('ttsProg', i + 0.5, pieces.length);
       st.textContent = `Generando voz… ${i + 1}/${pieces.length}`;
       const out = await synth(voice, pieces[i].t, speed, ui);
       rate = out.rate;
-      all.push(out.audio, new Float32Array(Math.round(rate * pieces[i].pause)));
+      const gap = Math.round(rate * pieces[i].pause);
+      marks.push({ t: pieces[i].t, s: pos / rate, br: i && (pieces[i - 1].pause >= 0.8 ? 2 : ttsMode() === 'poem' ? 1 : 0) });
+      pos += out.audio.length + gap;
+      all.push(out.audio, new Float32Array(gap));
     }
     const total = new Float32Array(all.reduce((n, a) => n + a.length, 0));
     let o = 0; for (const a of all) { total.set(a, o); o += a.length; }
     const url = URL.createObjectURL(encodeWav(total, rate));
-    $('ttsAudio').src = url; $('wavLink').href = url; lastTts = { audio: total, rate };
+    $('ttsAudio').src = url; $('wavLink').href = url; lastTts = { audio: total, rate }; attachReader($('ttsReader'), $('ttsAudio'), marks);
     $('ttsResult').classList.remove('hide');
     $('ttsAudio').play().catch(() => {});
     saveRecent('tts', text);
@@ -1350,7 +1487,14 @@ function renderChapters() {
     row.querySelectorAll('.ib').forEach(b => b.onclick = async () => {
       const blob = await chapterBlob(i);
       if (b.dataset.a === 'dl') download(blob, `${String(i + 1).padStart(2, '0')} - ${safe(c.title)}.mp3`);
-      else { $('bkNow').textContent = c.title; $('bkPlayer').classList.remove('hide'); $('bkAudio').src = URL.createObjectURL(blob); $('bkAudio').play().catch(() => {}); }
+      else {
+        $('bkNow').textContent = c.title; $('bkPlayer').classList.remove('hide'); $('bkAudio').src = URL.createObjectURL(blob);
+        // Tiempos de cada frase: el MP3 es de 48 kbps constantes → duración = bytes × 8 / 48000
+        const parts = await idb('pieces', 'readonly', s => s.getAll(chRange(bk.id, i))), ps = bookPieces(bk, c);
+        let pos = 0;
+        attachReader($('bkReader'), $('bkAudio'), ps.slice(0, parts.length).map((x, k) => { const it = { t: x.t, s: pos, br: k && (ps[k - 1].pause >= 0.8 ? 2 : bk.mode === 'poem' ? 1 : 0) }; pos += (parts[k].byteLength ?? parts[k].size) * 8 / 48000; return it; }));
+        $('bkAudio').play().catch(() => {});
+      }
     });
     el.appendChild(row);
   });

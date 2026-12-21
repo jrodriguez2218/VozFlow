@@ -18,3 +18,9 @@ Hecha con HTML, CSS y JavaScript, usando transformers.js (Whisper, MMS y Kokoro)
 
 - Comparte el audio generado (MP3) o el texto transcrito a WhatsApp, Telegram o correo con el botón **📤 Compartir**.
 - Con la app instalada en Android, comparte un audio de WhatsApp **hacia VozFlow** y se transcribe solo.
+
+## Leer y revisar
+
+- **Lectura resaltada**: al escuchar un texto generado o un audiolibro, la frase que suena se ilumina. Toca cualquier frase para saltar a ese momento.
+- **Transcripción en párrafos**, separados según los silencios del audio, y vista **Seguir con el audio** para revisarla.
+- **Subtítulos .srt** de cualquier audio o video transcrito, una frase por subtítulo y en 2 líneas como máximo.

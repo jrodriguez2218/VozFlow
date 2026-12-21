@@ -77,13 +77,15 @@ async function getPipe(task, model, P) {
 
 async function asr(model, audio, opts, P) {
   let p = await getPipe('automatic-speech-recognition', model, P);
-  try { return (await p(audio, opts)).text; }
+  // Devuelve { text, chunks }: chunks = frases con sus tiempos [inicio, fin] (para párrafos y subtítulos)
+  const pack = (r) => ({ text: r.text, chunks: (r.chunks || []).map(c => ({ t: c.text, s: c.timestamp?.[0] ?? null, e: c.timestamp?.[1] ?? null })) });
+  try { return pack(await p(audio, opts)); }
   catch (e) {
     if (gpuBroken.has(model) || !self.navigator.gpu) throw e;
     console.warn('WebGPU falló al transcribir, uso CPU', e);
     gpuBroken.add(model);
     p = await getPipe('automatic-speech-recognition', model, P);
-    return (await p(audio, opts)).text;
+    return pack(await p(audio, opts));
   }
 }
 
