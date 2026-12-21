@@ -218,6 +218,8 @@ async function kokoro(id, text, speed, P) {
 const API = {
   info: async () => ({ isolated: self.crossOriginIsolated, threads: THREADS, gpu: !!self.navigator.gpu }),
   asr: (model, audio, opts, P) => asr(model, audio, opts, P),
+  // Deja el modelo listo en memoria antes de que se pida (se usa mientras el usuario elige)
+  warmAsr: async (model, P) => { await getPipe('automatic-speech-recognition', model, P); },
   loadVoice: async (kind, id, P) => {
     if (kind === 'piper') await piperVoice(id, P);
     else if (kind === 'kokoro') { await kokoroLoad(P); await kokoroVoice(id, P); }

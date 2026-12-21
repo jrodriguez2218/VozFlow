@@ -438,8 +438,15 @@ function show(v) {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === v));
   scrollTo(0, 0);
 }
+// Precarga: si un modelo o voz ya se usó (está descargado), se deja listo en memoria antes de pulsar el botón
+const usado = (k) => { try { return !!JSON.parse(localStorage.getItem('vf-usado') || '{}')[k]; } catch { return false; } };
+const marcarUsado = (k) => { try { const o = JSON.parse(localStorage.getItem('vf-usado') || '{}'); o[k] = 1; localStorage.setItem('vf-usado', JSON.stringify(o)); } catch {} };
+function precargarVoz() {
+  try { const [kind, id] = curVoice().split(':'); if (kind && kind !== 'azure' && kind !== 'sys' && usado('tts:' + kind + ':' + id)) ai('loadVoice', [kind, id]).catch(() => {}); } catch {}
+}
 function go(v) {
   show(v);
+  if (v === 'tts') precargarVoz();
   if (v === 'home') renderRecent();
   if (v === 'book') bk ? openBook(bk.id) : renderBooks();
 }
@@ -586,6 +593,7 @@ function setAudio(blob, label) {
   $('sttAudio').classList.remove('hide');
   $('sttBtn').disabled = false;
   $('sttStatus').textContent = label;
+  if (usado('stt:' + sttModel())) ai('warmAsr', [sttModel()]).catch(() => {});
 }
 
 $('file').onchange = (e) => e.target.files[0] && setAudio(e.target.files[0], '📎 ' + e.target.files[0].name);
@@ -728,6 +736,8 @@ $('sttBtn').onclick = async () => {
       const left = i >= 2 ? ` · quedan ~${fmtMin((performance.now() - tFirst) / (i - 1) * (chunks.length - i) / 60000)}` : '';
       prog('sttProg', i + 0.5, chunks.length, left.slice(3));
       st.textContent = `Transcribiendo fragmento ${i + 1} de ${chunks.length}…${left}`;
+      // Un fragmento en silencio no tiene nada que transcribir: se salta (ahorra un paso entero del modelo)
+      { let e = 0; const c = chunks[i]; for (let k = 0; k < c.length; k += 4) e += c[k] * c[k]; if (Math.sqrt(e / (c.length / 4)) < 0.004) continue; }
       let best = null;
       for (let a = 0; a < attempts.length; a++) {
         if (a > 0) st.textContent = `Fragmento ${i + 1}: corrigiendo repeticiones (intento ${a + 1})…`;
@@ -751,7 +761,7 @@ $('sttBtn').onclick = async () => {
     lastSegs = fine;
     $('srtBtn').classList.toggle('hide', !fine.length);
     if (fine.length) { $('sttReadBox').classList.remove('hide'); const br = paraBreaks(fine); attachReader($('sttReader'), $('sttAudio'), fine.map((x, k) => ({ ...x, br: br[k] ? 2 : 0 })), true); }
-    saveRecent('stt', $('sttOut').value);
+    saveRecent('stt', $('sttOut').value); marcarUsado('stt:' + model);
     st.textContent = `✅ Listo en ${((performance.now() - t0) / 1000).toFixed(1)} s (${chunks.length} fragmento${chunks.length > 1 ? 's' : ''}).`;
     toast('Transcripción lista');
   } catch (err) {
@@ -1153,7 +1163,7 @@ function markVoiceCards() {
   const v = $('ttsLang').value;
   $('voiceCards').querySelectorAll('.vcard').forEach(c => { c.classList.toggle('on', c.dataset.v === v); c.setAttribute('aria-checked', c.dataset.v === v); });
 }
-$('ttsLang').onchange = () => { voiceNote(); markVoiceCards(); if ($('ttsBtn').disabled) toast('La nueva voz se usará la próxima vez que generes'); try { localStorage.setItem('vf-voz', $('ttsLang').value); } catch {} };
+$('ttsLang').onchange = () => { voiceNote(); markVoiceCards(); if ($('ttsBtn').disabled) toast('La nueva voz se usará la próxima vez que generes'); try { localStorage.setItem('vf-voz', $('ttsLang').value); } catch {} if (!$('ttsBtn').disabled) precargarVoz(); };
 { const v = localStorage.getItem('vf-voz'); if (v && [...$('ttsLang').options].some(o => o.value === v)) $('ttsLang').value = v; voiceNote(); renderVoiceCards(); }
 
 $('previewBtn').onclick = async () => {
@@ -1250,35 +1260,58 @@ $('ttsBtn').onclick = async () => {
     return;
   }
 
-  const btn = $('ttsBtn'); btn.disabled = true;
+  const btn = $('ttsBtn'); btn.disabled = true; let live = null;
   try {
     st.textContent = 'Preparando…';
     const voice = curVoice(), speed = +$('ttsSpeed').value, ui = { progId: 'ttsProg', st };
     await loadVoice(voice, ui);
     const pieces = piecesFor(text, ttsMode(), 2, voice);
     const all = [], marks = []; let rate = 16000, pos = 0;
+    // Se empieza a escuchar en cuanto está lista la primera frase; el resto se va encadenando
+    $('ttsAudio').pause();
+    try { live = new (window.AudioContext || window.webkitAudioContext)(); } catch { live = null; }
+    let at = 0, t0s = null;
     for (let i = 0; i < pieces.length; i++) {
       prog('ttsProg', i + 0.5, pieces.length, `frase ${i + 1} de ${pieces.length}`);
       btn.textContent = `Generando… ${Math.floor(100 * (i + 0.5) / pieces.length)}%`;
-      st.textContent = `Generando voz… ${i + 1}/${pieces.length}`;
+      st.textContent = `Generando voz… ${i + 1}/${pieces.length}` + (t0s !== null ? ' · ya está sonando' : '');
       const out = await synth(voice, pieces[i].t, speed, ui);
       rate = out.rate;
       const gap = Math.round(rate * pieces[i].pause);
       marks.push({ t: pieces[i].t, s: pos / rate, br: i && (pieces[i - 1].pause >= 0.8 ? 2 : ttsMode() === 'poem' ? 1 : 0) });
       pos += out.audio.length + gap;
       all.push(out.audio, new Float32Array(gap));
+      if (live && out.audio.length) {
+        const b = live.createBuffer(1, out.audio.length + gap, rate); b.getChannelData(0).set(out.audio);
+        const s = live.createBufferSource(); s.buffer = b; s.connect(live.destination);
+        at = Math.max(at, live.currentTime + 0.05); if (t0s === null) t0s = at;
+        s.start(at); at += b.duration;
+      }
     }
     const total = new Float32Array(all.reduce((n, a) => n + a.length, 0));
     let o = 0; for (const a of all) { total.set(a, o); o += a.length; }
     const url = URL.createObjectURL(encodeWav(total, rate));
-    $('ttsAudio').src = url; $('wavLink').href = url; lastTts = { audio: total, rate }; attachReader($('ttsReader'), $('ttsAudio'), marks);
+    const au = $('ttsAudio'); au.src = url; $('wavLink').href = url; lastTts = { audio: total, rate }; attachReader($('ttsReader'), $('ttsAudio'), marks);
     $('ttsResult').classList.remove('hide');
-    $('ttsAudio').play().catch(() => {});
+    // Lo que ya está sonando pasa al reproductor en el mismo punto, sin cortes
+    const dur = total.length / rate;
+    if (!live || t0s === null) au.play().catch(() => {});
+    else {
+      const ctx = live; await ctx.suspend(); const p = ctx.currentTime - t0s;
+      if (p < dur - 0.3) {
+        await new Promise(r => au.readyState >= 1 ? r() : au.addEventListener('loadedmetadata', r, { once: true }));
+        au.currentTime = Math.max(0, p);
+        try { await au.play(); ctx.close(); } catch { ctx.resume(); } // si el teléfono no deja, sigue sonando lo de antes
+      } else ctx.close();
+      live = null;
+    }
+    marcarUsado('tts:' + voice.split(':').slice(0, 2).join(':'));
     saveRecent('tts', text);
     st.textContent = `✅ Listo: ${(total.length / rate).toFixed(1)} s de audio.`;
   } catch (err) {
     console.error(err);
     st.textContent = 'Error: ' + err.message;
+    if (live) { live.close().catch(() => {}); live = null; }
   } finally {
     progHide('ttsProg');
     btn.disabled = false; btn.innerHTML = ic('volume') + ' Generar audio';
