@@ -26,7 +26,8 @@ h2{margin:6px 0 14px;font-size:22px;font-weight:750;letter-spacing:-.3px}
 .hero p{margin:0;position:relative;z-index:1;color:var(--hmu);font-size:14px;line-height:1.45}
 .qa{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;margin:20px 0 22px;text-align:center}
 .qa button{background:none;border:0;color:var(--tx);font-size:12px;font-weight:550;padding:0;line-height:1.25}
-.qa i{display:flex;width:56px;height:56px;margin:0 auto 7px;border-radius:18px;align-items:center;justify-content:center;font-style:normal;font-size:25px;box-shadow:inset 0 0 0 1px #0000000a}
+.qa i{display:flex;width:56px;height:56px;margin:0 auto 7px;border-radius:18px;align-items:center;justify-content:center;font-style:normal;font-size:25px;box-shadow:inset 0 0 0 1px #0000000a;color:var(--k)}
+.qa i .ic{width:26px;height:26px}
 .qa button:nth-child(1){--k:#e0453a}.qa button:nth-child(2){--k:#0ea5e9}.qa button:nth-child(3){--k:#4f46e5}.qa button:nth-child(4){--k:#16a34a}
 .qa i{background:color-mix(in srgb,var(--k) 15%,#fff)}
 :root[data-theme="dark"] .qa i{background:color-mix(in srgb,var(--k) 26%,var(--card))}
@@ -44,20 +45,24 @@ h2{margin:6px 0 14px;font-size:22px;font-weight:750;letter-spacing:-.3px}
 /* barra inferior */
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:6px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--bd);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
 nav button{flex:1;max-width:160px;border:0;background:none;color:var(--mu);padding:6px 4px;font-size:12px;font-weight:600;border-radius:16px}
-nav button span{display:block;font-size:19px;margin:0 auto 2px;width:56px;height:30px;line-height:30px;border-radius:15px;transition:background .2s}
+nav button span{display:flex;align-items:center;justify-content:center;margin:0 auto 2px;width:56px;height:30px;border-radius:15px;transition:background .2s}
+nav button span .ic{width:22px;height:22px}
+nav button.on span .ic{stroke-width:2.3}
 nav button.on{color:var(--ac)}nav button.on span{background:var(--acs)}
-#fab{position:fixed;right:max(18px,calc(50% - 342px));bottom:calc(86px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:20px;background:var(--grad);color:#fff;border:0;font-size:26px;box-shadow:0 8px 22px #4f46e555;z-index:6}
-#fab.rec{background:var(--danger);box-shadow:0 8px 22px #e0453a66;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px #e0453a22}}
 /* pantallas */
 .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .top h2{flex:1;margin:0;font-size:20px}
-.top button{background:var(--card);color:var(--tx);border:0;border-radius:12px;padding:10px 13px;font-size:15px;flex:none;box-shadow:var(--sh)}
+.top button{background:var(--card);color:var(--tx);border:0;border-radius:12px;padding:10px 12px;font-size:15px;flex:none;box-shadow:var(--sh);display:inline-flex;align-items:center}.top button .ic{width:20px;height:20px}
 .card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
 .card>b:first-child{font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.tag{display:inline-flex;width:34px;height:34px;border-radius:11px;align-items:center;justify-content:center;font-size:17px;background:var(--c,var(--ic))}
-:root[data-theme="dark"] .tag{background:color-mix(in srgb,var(--c) 20%,var(--card))}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag{background:color-mix(in srgb,var(--c) 20%,var(--card))}}
+.tag{display:inline-flex;width:34px;height:34px;border-radius:11px;align-items:center;justify-content:center;font-size:17px;background:var(--c,var(--ic));color:var(--k,var(--ac))}
+.tag .ic{width:19px;height:19px}.row .tag .ic{width:22px;height:22px}
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
+.btn .ic{width:18px;height:18px}.seg button .ic{width:16px;height:16px;vertical-align:-3px;margin-right:2px}
+.empty .ic{width:46px;height:46px;stroke-width:1.5;color:var(--ac);opacity:.75}
+:root[data-theme="dark"] .tag{background:color-mix(in srgb,var(--c) 20%,var(--card));color:color-mix(in srgb,var(--k,var(--ac)) 62%,#fff)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag{background:color-mix(in srgb,var(--c) 20%,var(--card));color:color-mix(in srgb,var(--k,var(--ac)) 62%,#fff)}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ic);color:var(--tx);border:0;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;text-decoration:none}
 .btn.p{background:var(--ac);color:#fff;box-shadow:0 4px 12px var(--acs)}.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.big{width:100%;padding:15px;font-size:16px;border-radius:16px;background:var(--grad);color:#fff;box-shadow:0 8px 20px #4f46e540;margin:4px 0 12px}
@@ -67,6 +72,7 @@ nav button.on{color:var(--ac)}nav button.on span{background:var(--acs)}
 .seg button{flex:1;border:0;background:none;color:var(--mu);padding:10px 6px;border-radius:9px;font-size:13.5px;font-weight:600;line-height:1.2}
 .seg button small{display:block;font-weight:500;font-size:11px;opacity:.8;margin-top:2px}
 .seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 4px #0002}
+#theme button{white-space:nowrap;padding:10px 2px}
 .fld{display:block;font-size:13px;color:var(--mu);font-weight:600;margin:12px 0 6px}
 input[type=text],input[type=password]{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;font-size:16px;font-family:inherit;outline:none}
 input[type=text]:focus,input[type=password]:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
@@ -75,7 +81,7 @@ select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac
 textarea{min-height:200px;resize:vertical;line-height:1.55}
 input[type=range]{width:100%;accent-color:var(--ac)}
 .drop{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--bd);border-radius:18px;padding:24px 12px;text-align:center;cursor:pointer;background:var(--bg);transition:border-color .15s,background .15s}
-.drop i{font-style:normal;font-size:34px}.drop b{font-size:15px}
+.drop i{font-style:normal;font-size:34px;display:flex;width:56px;height:56px;border-radius:18px;align-items:center;justify-content:center;background:var(--acs);color:var(--ac)}.drop i .ic{width:28px;height:28px}.drop b{font-size:15px}
 .drop.over,.drop:hover{border-color:var(--ac);background:var(--acs)}
 .or{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px;margin:12px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--bd)}
 .recw{display:flex;align-items:center;gap:12px}
@@ -83,6 +89,17 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--danger);margin-right:6px;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
 audio{width:100%;margin-top:12px;height:42px}
+audio.vp{display:none!important}
+.player{display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;margin-top:12px;padding:12px 14px 10px;border-radius:16px;background:var(--bg);border:1px solid var(--bd)}
+audio.hide+.player{display:none}
+.player .pp{grid-row:1/3;width:52px;height:52px;border-radius:50%;border:0;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px #4f46e540;cursor:pointer;transition:transform .12s}
+.player .pp:active{transform:scale(.93)}.player .pp .ic{width:22px;height:22px}.player .pp .play{margin-left:3px}
+.player canvas{width:100%;height:42px;display:block;cursor:pointer;touch-action:none}
+.player .pb{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+.player .pb .tm{flex:1}
+.player .pb button{border:0;background:none;color:var(--mu);padding:4px 6px;border-radius:8px;display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;cursor:pointer}
+.player .pb button:hover{background:var(--ic);color:var(--tx)}.player .pb button .ic{width:21px;height:21px;stroke-width:1.8}
+.player .pb .sp{min-width:40px;justify-content:center;background:var(--ic);color:var(--tx)}
 .pbar{height:8px;border-radius:4px;background:var(--ic);overflow:hidden;margin:2px 0 6px}
 .pbar i{display:block;height:100%;width:0;background:var(--grad);border-radius:4px;transition:width .3s}
 .pbar.ind i{width:35%;animation:ind 1.2s infinite ease-in-out}
@@ -105,34 +122,36 @@ audio{width:100%;margin-top:12px;height:42px}
 .mini{height:5px;border-radius:3px;background:var(--ic);overflow:hidden;margin-top:6px}.mini i{display:block;height:100%;background:var(--grad)}
 @media(max-width:480px){nav button span{width:48px}nav button{font-size:11px}.qa i{width:52px;height:52px;border-radius:16px}}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol><symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-7h3zM3 19a2 2 0 0 0 2 2h1v-7H3z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14"/><path d="m5 7-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></symbol><symbol id="i-captions" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h3M13 11h4M7 15h7M17 15h0"/></symbol><symbol id="i-feather" viewBox="0 0 24 24"><path d="M20 3C11 4 6 10 5 20"/><path d="M5 20c6-1 10-5 11-11"/><path d="M9 15h5"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 21-4-4a2 2 0 0 1 0-3L13 4a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9z"/><path d="M7 21h14M9 11l6 6"/></symbol><symbol id="i-speech" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/><path d="M9 10v4M12 8v8M15 10v4"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.9l11.3-7.2a1 1 0 0 0 0-1.8L8.5 3.9A1 1 0 0 0 7 4.8z" fill="currentColor" stroke="none"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4.1-4-7.5-9-7.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-rw10" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 3.5V9h5.5"/><text x="13" y="15.6" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></symbol><symbol id="i-ff10" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M21 3.5V9h-5.5"/><text x="11" y="15.6" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></symbol></svg>
+
 
 <!-- INICIO -->
 <section id="v-home">
  <div class="hero">
-  <div class="hi"><span class="logo"><img src="icon.svg" alt=""></span><div><small id="greet">Hola 👋</small><b>VozFlow</b></div></div>
+  <div class="hi"><span class="logo"><img src="icon.svg" alt=""></span><div><small id="greet">Hola</small><b>VozFlow</b></div></div>
   <p>Transcribe audios a texto y convierte texto en voz. Todo se procesa en tu equipo: nada sale a internet.</p>
  </div>
  <div class="qa">
-  <button data-q="rec"><i>🎙️</i>Grabar</button>
-  <button data-q="file"><i>📥</i>Abrir audio</button>
-  <button data-q="tts"><i>🔊</i>Texto a voz</button>
-  <button data-q="book"><i>📚</i>Audiolibro</button>
+  <button data-q="rec"><i><svg class="ic"><use href="#i-mic"/></svg></i>Grabar</button>
+  <button data-q="file"><i><svg class="ic"><use href="#i-upload"/></svg></i>Abrir audio</button>
+  <button data-q="tts"><i><svg class="ic"><use href="#i-volume"/></svg></i>Texto a voz</button>
+  <button data-q="book"><i><svg class="ic"><use href="#i-book"/></svg></i>Audiolibro</button>
  </div>
  <div class="panel"><h2>Recientes <button id="clr" class="hide">Borrar</button></h2><div id="l-home"></div></div>
 </section>
 
 <!-- AUDIO → TEXTO -->
 <section id="v-stt" class="hide">
- <div class="top"><button data-back>←</button><h2>Transcribir audio</h2></div>
+ <div class="top"><button data-back aria-label="Volver"><svg class="ic"><use href="#i-back"/></svg></button><h2>Transcribir audio</h2></div>
  <div class="card">
-  <b><span class="tag" style="--c:#dff3fd">🎧</span>Audio</b>
-  <label class="drop" id="drop"><i>📥</i><b>Toca para elegir un audio</b><span class="mu">o arrástralo aquí · mp3, wav, m4a, ogg, webm, video…</span><input type="file" id="file" accept="audio/*,video/*" hidden></label>
+  <b><span class="tag" style="--c:#dff3fd;--k:#0284c7"><svg class="ic"><use href="#i-headphones"/></svg></span>Audio</b>
+  <label class="drop" id="drop"><i><svg class="ic"><use href="#i-upload"/></svg></i><b>Toca para elegir un audio</b><span class="mu">o arrástralo aquí · mp3, wav, m4a, ogg, webm, video…</span><input type="file" id="file" accept="audio/*,video/*" hidden></label>
   <div class="or">o</div>
-  <div class="recw"><button class="btn rec" id="recBtn">🎙️ Grabar con micrófono</button><span id="recInfo" class="mu"></span></div>
-  <audio id="sttAudio" controls class="hide"></audio>
+  <div class="recw"><button class="btn rec" id="recBtn"><svg class="ic"><use href="#i-mic"/></svg> Grabar con micrófono</button><span id="recInfo" class="mu"></span></div>
+  <audio id="sttAudio" class="hide"></audio>
  </div>
  <div class="card">
-  <b><span class="tag" style="--c:#e6e4fd">⚙️</span>Opciones</b>
+  <b><span class="tag" style="--c:#e6e4fd;--k:#5b55e0"><svg class="ic"><use href="#i-sliders"/></svg></span>Opciones</b>
   <span class="fld">Idioma del audio</span>
   <select id="sttLang">
    <option value="spanish" selected>Español</option><option value="english">Inglés</option><option value="portuguese">Portugués</option>
@@ -140,44 +159,44 @@ audio{width:100%;margin-top:12px;height:42px}
   </select>
   <span class="fld">Calidad</span>
   <div class="seg" id="sttModel">
-   <button data-v="onnx-community/whisper-tiny">⚡ Rápida<small>~100 MB</small></button>
-   <button data-v="onnx-community/whisper-base" class="on">⚖️ Normal<small>~200 MB</small></button>
-   <button data-v="onnx-community/whisper-small">🎯 Alta<small>~500 MB · conversaciones</small></button>
+   <button data-v="onnx-community/whisper-tiny"><svg class="ic"><use href="#i-zap"/></svg>Rápida<small>~100 MB</small></button>
+   <button data-v="onnx-community/whisper-base" class="on"><svg class="ic"><use href="#i-scale"/></svg>Normal<small>~200 MB</small></button>
+   <button data-v="onnx-community/whisper-small"><svg class="ic"><use href="#i-target"/></svg>Alta<small>~500 MB · conversaciones</small></button>
   </div>
  </div>
- <button class="btn big" id="sttBtn" disabled>✨ Transcribir</button>
+ <button class="btn big" id="sttBtn" disabled><svg class="ic"><use href="#i-sparkles"/></svg> Transcribir</button>
  <div class="pbar hide" id="sttProg"><i></i></div>
  <p class="mu status" id="sttStatus"></p>
  <div class="card">
-  <b><span class="tag" style="--c:#dcf5e5">📝</span>Transcripción</b>
+  <b><span class="tag" style="--c:#dcf5e5;--k:#16a34a"><svg class="ic"><use href="#i-file-text"/></svg></span>Transcripción</b>
   <textarea id="sttOut" placeholder="Aquí aparecerá el texto…"></textarea>
-  <details id="sttReadBox" class="hide" style="margin-top:10px"><summary class="mu" style="cursor:pointer">📖 Seguir con el audio (toca una frase para saltar a ese momento)</summary><div class="reader" id="sttReader"></div></details>
-  <div class="btns" style="margin-top:10px"><button class="btn" id="copyBtn">📋 Copiar</button><button class="btn" id="sttShare">📤 Compartir</button><button class="btn" id="txtBtn">⬇️ .txt</button><button class="btn hide" id="srtBtn">🎬 Subtítulos .srt</button><button class="btn" id="toTtsBtn">🔊 Escuchar</button></div>
+  <details id="sttReadBox" class="hide" style="margin-top:10px"><summary class="mu" style="cursor:pointer"><svg class="ic"><use href="#i-book-open"/></svg> Seguir con el audio (toca una frase para saltar a ese momento)</summary><div class="reader" id="sttReader"></div></details>
+  <div class="btns" style="margin-top:10px"><button class="btn" id="copyBtn"><svg class="ic"><use href="#i-copy"/></svg> Copiar</button><button class="btn" id="sttShare"><svg class="ic"><use href="#i-share"/></svg> Compartir</button><button class="btn" id="txtBtn"><svg class="ic"><use href="#i-download"/></svg> .txt</button><button class="btn hide" id="srtBtn"><svg class="ic"><use href="#i-captions"/></svg> Subtítulos .srt</button><button class="btn" id="toTtsBtn"><svg class="ic"><use href="#i-volume"/></svg> Escuchar</button></div>
  </div>
 </section>
 
 <!-- TEXTO → AUDIO -->
 <section id="v-tts" class="hide">
- <div class="top"><button data-back>←</button><h2>Texto a voz</h2></div>
+ <div class="top"><button data-back aria-label="Volver"><svg class="ic"><use href="#i-back"/></svg></button><h2>Texto a voz</h2></div>
  <div class="card">
-  <b><span class="tag" style="--c:#e6e4fd">📝</span>Texto</b>
+  <b><span class="tag" style="--c:#e6e4fd;--k:#5b55e0"><svg class="ic"><use href="#i-file-text"/></svg></span>Texto</b>
   <div class="seg" id="ttsMode" style="margin:0 0 10px">
-   <button data-v="prose" class="on">📄 Texto<small>lectura normal</small></button>
-   <button data-v="poem">🪶 Poema<small>pausa en cada verso y estrofa</small></button>
+   <button data-v="prose" class="on"><svg class="ic"><use href="#i-file-text"/></svg>Texto<small>lectura normal</small></button>
+   <button data-v="poem"><svg class="ic"><use href="#i-feather"/></svg>Poema<small>pausa en cada verso y estrofa</small></button>
   </div>
   <textarea id="ttsIn" placeholder="Escribe o pega el texto que quieres convertir en audio…"></textarea>
-  <div class="btns" style="margin-top:10px"><button class="btn" id="pasteBtn">📋 Pegar</button><button class="btn" id="clearBtn">🧹 Limpiar</button></div>
+  <div class="btns" style="margin-top:10px"><button class="btn" id="pasteBtn"><svg class="ic"><use href="#i-clipboard"/></svg> Pegar</button><button class="btn" id="clearBtn"><svg class="ic"><use href="#i-eraser"/></svg> Limpiar</button></div>
  </div>
  <div class="card">
-  <b><span class="tag" style="--c:#fde7d4">🗣️</span>Voz</b>
+  <b><span class="tag" style="--c:#fde7d4;--k:#ea7a1a"><svg class="ic"><use href="#i-speech"/></svg></span>Voz</b>
   <div class="seg" id="ttsEngine">
-   <button data-v="ai" class="on">🤖 Voz IA<small>se puede descargar</small></button>
-   <button data-v="system">💻 Del sistema<small>instantánea</small></button>
+   <button data-v="ai" class="on"><svg class="ic"><use href="#i-cpu"/></svg>Voz IA<small>se puede descargar</small></button>
+   <button data-v="system"><svg class="ic"><use href="#i-monitor"/></svg>Del sistema<small>instantánea</small></button>
   </div>
   <div id="aiLangBox">
    <span class="fld">Voz</span>
    <select id="ttsLang">
-    <optgroup label="✨ Voces naturales en español (Piper)">
+    <optgroup label="Voces naturales en español (Piper)">
      <option value="piper:es_ES-sharvard-medium:1" selected>Sharvard · España · mujer</option>
      <option value="piper:es_ES-sharvard-medium:0">Sharvard · España · hombre</option>
      <option value="piper:es_ES-davefx-medium">Davefx · España</option>
@@ -185,12 +204,12 @@ audio{width:100%;margin-top:12px;height:42px}
      <option value="piper:es_MX-ald-medium">Ald · México</option>
      <option value="piper:es_AR-daniela-high">Daniela · Argentina · mujer · alta calidad</option>
     </optgroup>
-    <optgroup label="🧪 Kokoro (más moderno, en prueba)">
+    <optgroup label="Kokoro (más moderno, en prueba)">
      <option value="kokoro:ef_dora">Dora · mujer</option>
      <option value="kokoro:em_alex">Alex · hombre</option>
      <option value="kokoro:em_santa">Santa · hombre</option>
     </optgroup>
-    <optgroup label="☁️ Microsoft Azure (con tu clave)" id="azureGroup"></optgroup>
+    <optgroup label="Microsoft Azure (con tu clave)" id="azureGroup"></optgroup>
     <optgroup label="Voces básicas (MMS) · otros idiomas">
      <option value="mms:Xenova/mms-tts-spa">Español básico</option><option value="mms:Xenova/mms-tts-eng">Inglés</option><option value="mms:Xenova/mms-tts-por">Portugués</option>
      <option value="mms:Xenova/mms-tts-fra">Francés</option><option value="mms:Xenova/mms-tts-deu">Alemán</option>
@@ -199,22 +218,22 @@ audio{width:100%;margin-top:12px;height:42px}
    <p class="mu" id="voiceNote" style="margin:6px 0 0"></p>
    <div id="speedBox"><span class="fld">Velocidad: <span id="speedVal">1.00</span>×</span><input type="range" id="ttsSpeed" min="0.7" max="1.3" step="0.05" value="1"></div>
    <div id="azStyleBox" class="hide"><span class="fld">Estilo de lectura</span><select id="azStyle"></select></div>
-   <div class="btns" style="margin-top:12px"><button class="btn" id="previewBtn">▶️ Probar esta voz</button><button class="btn" id="cmpOpen">🎧 Comparar voces</button></div>
+   <div class="btns" style="margin-top:12px"><button class="btn" id="previewBtn"><svg class="ic"><use href="#i-play"/></svg> Probar esta voz</button><button class="btn" id="cmpOpen"><svg class="ic"><use href="#i-wave"/></svg> Comparar voces</button></div>
   </div>
   <div id="sysBox" class="hide">
    <span class="fld">Voz</span><select id="ttsVoice"></select>
    <span class="fld">Velocidad: <span id="rateVal">1.0</span>×</span><input type="range" id="ttsRate" min="0.5" max="2" step="0.1" value="1">
   </div>
  </div>
- <button class="btn big" id="ttsBtn">🔊 Generar audio</button>
+ <button class="btn big" id="ttsBtn"><svg class="ic"><use href="#i-volume"/></svg> Generar audio</button>
  <button class="btn big hide" id="stopBtn" style="background:var(--danger)">■ Detener</button>
  <div class="pbar hide" id="ttsProg"><i></i></div>
  <p class="mu status" id="ttsStatus"></p>
  <div class="card hide" id="ttsResult">
-  <b><span class="tag" style="--c:#dcf5e5">🎵</span>Tu audio</b>
-  <audio id="ttsAudio" controls></audio>
+  <b><span class="tag" style="--c:#dcf5e5;--k:#16a34a"><svg class="ic"><use href="#i-music"/></svg></span>Tu audio</b>
+  <audio id="ttsAudio"></audio>
   <div class="reader" id="ttsReader"></div>
-  <div class="btns" style="margin-top:10px"><button class="btn p" id="ttsShare">📤 Compartir (WhatsApp…)</button><a id="wavLink" class="btn" download="audio.wav">⬇️ Descargar .wav</a></div>
+  <div class="btns" style="margin-top:10px"><button class="btn p" id="ttsShare"><svg class="ic"><use href="#i-share"/></svg> Compartir (WhatsApp…)</button><a id="wavLink" class="btn" download="audio.wav"><svg class="ic"><use href="#i-download"/></svg> Descargar .wav</a></div>
  </div>
 </section>
 
@@ -223,49 +242,49 @@ audio{width:100%;margin-top:12px;height:42px}
  <div id="bkHome">
   <h2>Audiolibros</h2>
   <div class="card">
-   <b><span class="tag" style="--c:#fde7d4">📚</span>Nuevo audiolibro</b>
-   <label class="drop" id="bkDrop"><i>📖</i><b>Toca para abrir un libro</b><span class="mu">o arrástralo aquí · PDF, EPUB, Word (.docx) o TXT</span><input type="file" id="bkFile" accept=".pdf,.epub,.docx,.txt" hidden></label>
+   <b><span class="tag" style="--c:#fde7d4;--k:#ea7a1a"><svg class="ic"><use href="#i-book"/></svg></span>Nuevo audiolibro</b>
+   <label class="drop" id="bkDrop"><i><svg class="ic"><use href="#i-book-open"/></svg></i><b>Toca para abrir un libro</b><span class="mu">o arrástralo aquí · PDF, EPUB, Word (.docx) o TXT</span><input type="file" id="bkFile" accept=".pdf,.epub,.docx,.txt" hidden></label>
    <div class="pbar hide" id="bkLoadProg" style="margin-top:12px"><i></i></div>
    <p class="mu status" id="bkLoad" style="margin-top:8px"></p>
   </div>
   <div class="panel"><h2>Tus audiolibros</h2><div id="bkList"></div></div>
  </div>
  <div id="bkView" class="hide">
-  <div class="top"><button id="bkBack">←</button><h2 id="bkTitle"></h2><button id="bkDel" title="Borrar audiolibro">🗑️</button></div>
+  <div class="top"><button id="bkBack" aria-label="Volver"><svg class="ic"><use href="#i-back"/></svg></button><h2 id="bkTitle"></h2><button id="bkDel" title="Borrar audiolibro"><svg class="ic"><use href="#i-trash"/></svg></button></div>
   <div class="card">
-   <b><span class="tag" style="--c:#fde7d4">📖</span><span id="bkInfo"></span></b>
+   <b><span class="tag" style="--c:#fde7d4;--k:#ea7a1a"><svg class="ic"><use href="#i-book-open"/></svg></span><span id="bkInfo"></span></b>
    <span class="fld">Voz</span><select id="bkLang"></select>
    <span class="fld">Velocidad: <span id="bkSpeedVal">1.00</span>×</span><input type="range" id="bkSpeed" min="0.7" max="1.3" step="0.05" value="1">
    <span class="fld">Estilo de lectura</span>
-   <div class="seg" id="bkMode"><button data-v="prose" class="on">📄 Prosa</button><button data-v="poem">🪶 Poesía</button></div>
+   <div class="seg" id="bkMode"><button data-v="prose" class="on"><svg class="ic"><use href="#i-file-text"/></svg>Prosa</button><button data-v="poem"><svg class="ic"><use href="#i-feather"/></svg>Poesía</button></div>
    <p class="mu" style="margin:10px 0 0">Se crea un MP3 por capítulo. Puedes pausar o cerrar la app y continuar después: lo ya generado queda guardado.</p>
   </div>
   <button class="btn big" id="bkGo">▶️ Generar audiolibro</button>
   <div class="pbar hide" id="bkProg"><i></i></div>
   <p class="mu status" id="bkStatus"></p>
-  <div class="card hide" id="bkPlayer"><b><span class="tag" style="--c:#dcf5e5">🎧</span><span id="bkNow"></span></b><audio id="bkAudio" controls></audio><div class="reader" id="bkReader"></div></div>
+  <div class="card hide" id="bkPlayer"><b><span class="tag" style="--c:#dcf5e5;--k:#16a34a"><svg class="ic"><use href="#i-headphones"/></svg></span><span id="bkNow"></span></b><audio id="bkAudio"></audio><div class="reader" id="bkReader"></div></div>
   <div class="panel"><h2>Capítulos <button id="bkAll">Marcar todos</button></h2><div id="bkCh"></div></div>
-  <button class="btn big" id="bkZip" disabled style="margin-top:14px">📦 Descargar todo (.zip)</button>
+  <button class="btn big" id="bkZip" disabled style="margin-top:14px"><svg class="ic"><use href="#i-archive"/></svg> Descargar todo (.zip)</button>
  </div>
 </section>
 
 <!-- COMPARAR VOCES -->
 <section id="v-cmp" class="hide">
- <div class="top"><button id="cmpBack">←</button><h2>Comparar voces</h2></div>
+ <div class="top"><button id="cmpBack" aria-label="Volver"><svg class="ic"><use href="#i-back"/></svg></button><h2>Comparar voces</h2></div>
  <div class="card">
-  <b><span class="tag" style="--c:#e6e4fd">📝</span>Texto de prueba</b>
+  <b><span class="tag" style="--c:#e6e4fd;--k:#5b55e0"><svg class="ic"><use href="#i-file-text"/></svg></span>Texto de prueba</b>
   <textarea id="cmpText" style="min-height:130px">Caminante, son tus huellas
 el camino y nada más;
 caminante, no hay camino,
 se hace camino al andar.</textarea>
-  <div class="seg" id="cmpMode" style="margin-top:10px"><button data-v="poem" class="on">🪶 Poema</button><button data-v="prose">📄 Texto</button></div>
+  <div class="seg" id="cmpMode" style="margin-top:10px"><button data-v="poem" class="on"><svg class="ic"><use href="#i-feather"/></svg>Poema</button><button data-v="prose"><svg class="ic"><use href="#i-file-text"/></svg>Texto</button></div>
  </div>
  <div class="card">
-  <b><span class="tag" style="--c:#fde7d4">🗣️</span>Voces a comparar</b>
+  <b><span class="tag" style="--c:#fde7d4;--k:#ea7a1a"><svg class="ic"><use href="#i-speech"/></svg></span>Voces a comparar</b>
   <p class="mu" style="margin-top:0">Las voces que aún no tienes se descargan la primera vez (60–115 MB cada una). Kokoro descarga además ~90 MB una sola vez para sus 3 voces.</p>
   <div id="cmpList"></div>
  </div>
- <button class="btn big" id="cmpGo">🎧 Generar y comparar</button>
+ <button class="btn big" id="cmpGo"><svg class="ic"><use href="#i-wave"/></svg> Generar y comparar</button>
  <div class="pbar hide" id="cmpProg"><i></i></div>
  <p class="mu status" id="cmpStatus"></p>
  <div class="panel hide" id="cmpResPanel"><h2>Escucha y elige</h2><div id="cmpRes"></div></div>
@@ -274,8 +293,8 @@ se hace camino al andar.</textarea>
 <!-- AJUSTES -->
 <section id="v-tools" class="hide">
  <h2>Ajustes</h2>
- <div class="card"><b><span class="tag" style="--c:#ece2ff">🎨</span>Apariencia</b><div class="seg" id="theme"><button data-th="auto">Automático</button><button data-th="light">☀️ Claro</button><button data-th="dark">🌙 Oscuro</button></div></div>
- <div class="card"><b><span class="tag" style="--c:#dff3fd">☁️</span>Voces de Microsoft Azure</b>
+ <div class="card"><b><span class="tag" style="--c:#ece2ff;--k:#7c3aed"><svg class="ic"><use href="#i-palette"/></svg></span>Apariencia</b><div class="seg" id="theme"><button data-th="auto"><svg class="ic"><use href="#i-auto"/></svg>Automático</button><button data-th="light"><svg class="ic"><use href="#i-sun"/></svg>Claro</button><button data-th="dark"><svg class="ic"><use href="#i-moon"/></svg>Oscuro</button></div></div>
+ <div class="card"><b><span class="tag" style="--c:#dff3fd;--k:#0284c7"><svg class="ic"><use href="#i-cloud"/></svg></span>Voces de Microsoft Azure</b>
   <p class="mu" style="margin-top:0">Voces neuronales casi humanas (España, México, Argentina, Colombia…), algunas con estilos de lectura. Necesitan internet y tu propia clave: el texto que conviertas se envía a Microsoft. Azure tiene un plan gratis cada mes; después se paga según la cantidad de texto.</p>
   <span class="fld">Clave (Key)</span><input type="password" id="azKey" placeholder="Pega aquí tu clave de Azure Speech" autocomplete="off" style="width:100%">
   <span class="fld">Región</span><input type="text" id="azRegion" placeholder="por ejemplo: eastus" style="width:100%">
@@ -290,18 +309,80 @@ se hace camino al andar.</textarea>
    <p style="margin:8px 0 0">La clave solo se guarda en este navegador. No la compartas.</p>
   </details>
  </div>
- <div class="card"><b><span class="tag" style="--c:#ffe9d6">📲</span>Instalar como app</b><p class="mu" id="insttxt">En Chrome: menú ⋮ → <b>Instalar app</b> (o "Agregar a pantalla de inicio" en el celular).</p><button class="btn p hide" id="instb">📲 Instalar VozFlow</button></div>
- <div class="card"><b><span class="tag" style="--c:#d9f5ec">🔒</span>Privacidad</b><p class="mu">Los modelos de IA se descargan la primera vez y quedan guardados en el navegador. Después, tus audios y textos se procesan en tu equipo sin enviarse a ningún servidor.</p></div>
- <div class="card"><b><span class="tag" style="--c:#dde9ff">💡</span>Consejos</b><p class="mu">Para conversaciones o audios con ruido usa la calidad <b>Alta</b>. Funciona mejor en Chrome o Edge.</p></div>
+ <div class="card"><b><span class="tag" style="--c:#ffe9d6;--k:#ea580c"><svg class="ic"><use href="#i-phone"/></svg></span>Instalar como app</b><p class="mu" id="insttxt">En Chrome: menú ⋮ → <b>Instalar app</b> (o "Agregar a pantalla de inicio" en el celular).</p><button class="btn p hide" id="instb"><svg class="ic"><use href="#i-phone"/></svg> Instalar VozFlow</button></div>
+ <div class="card"><b><span class="tag" style="--c:#d9f5ec;--k:#0d9488"><svg class="ic"><use href="#i-lock"/></svg></span>Privacidad</b><p class="mu">Los modelos de IA se descargan la primera vez y quedan guardados en el navegador. Después, tus audios y textos se procesan en tu equipo sin enviarse a ningún servidor.</p></div>
+ <div class="card"><b><span class="tag" style="--c:#dde9ff;--k:#2563eb"><svg class="ic"><use href="#i-bulb"/></svg></span>Consejos</b><p class="mu">Para conversaciones o audios con ruido usa la calidad <b>Alta</b>. Funciona mejor en Chrome o Edge.</p></div>
 </section>
 
-<button id="fab" title="Grabar">🎙️</button>
-<nav><button class="on" data-t="home"><span>🏠</span>Inicio</button><button data-t="stt"><span>🎧</span>Transcribir</button><button data-t="tts"><span>🔊</span>Voz</button><button data-t="book"><span>📚</span>Libros</button><button data-t="tools"><span>⚙️</span>Ajustes</button></nav>
+<nav><button class="on" data-t="home"><span><svg class="ic"><use href="#i-home"/></svg></span>Inicio</button><button data-t="stt"><span><svg class="ic"><use href="#i-headphones"/></svg></span>Transcribir</button><button data-t="tts"><span><svg class="ic"><use href="#i-speech"/></svg></span>Voz</button><button data-t="book"><span><svg class="ic"><use href="#i-book"/></svg></span>Libros</button><button data-t="tools"><span><svg class="ic"><use href="#i-sliders"/></svg></span>Ajustes</button></nav>
 <div id="toast" class="hide"></div>
 
 <script type="module">
 
 const $ = (id) => document.getElementById(id);
+const ic = (n) => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+
+// ---------- Reproductor propio: onda del audio, ±10 s y velocidad ----------
+const fmtT = (t) => !isFinite(t) || t < 0 ? '0:00' : t >= 3600 ? `${t / 3600 | 0}:${String((t / 60 | 0) % 60).padStart(2, '0')}:${String(t % 60 | 0).padStart(2, '0')}` : `${t / 60 | 0}:${String(t % 60 | 0).padStart(2, '0')}`;
+async function peaksOf(url, n) {
+  // Se decodifica a 3000 Hz: basta para dibujar la onda y gasta muy poca memoria aunque sea un capítulo largo
+  const buf = await (await fetch(url)).arrayBuffer();
+  const d = (await new OfflineAudioContext(1, 1, 3000).decodeAudioData(buf)).getChannelData(0);
+  const step = Math.max(1, Math.floor(d.length / n)), out = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let m = 0; for (let k = i * step, e = Math.min(d.length, k + step); k < e; k++) { const v = d[k] < 0 ? -d[k] : d[k]; if (v > m) m = v; } out[i] = m; }
+  const mx = out.reduce((a, b) => Math.max(a, b), 0) || 1;
+  return out.map(v => Math.max(0.06, Math.pow(v / mx, 0.8)));
+}
+const players = new Set();
+const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
+function makePlayer(au) {
+  au.controls = false; au.classList.add('vp');
+  const el = document.createElement('div'); el.className = 'player';
+  el.innerHTML = `<button class="pp" aria-label="Reproducir"></button><canvas aria-label="Progreso del audio"></canvas>
+    <div class="pb"><span class="tm">0:00 / 0:00</span><button data-j="-10" aria-label="Atrás 10 segundos">${ic('rw10')}</button><button data-j="10" aria-label="Adelante 10 segundos">${ic('ff10')}</button><button class="sp" aria-label="Velocidad">1×</button></div>`;
+  au.after(el);
+  const pp = el.querySelector('.pp'), cv = el.querySelector('canvas'), tm = el.querySelector('.tm'), sp = el.querySelector('.sp');
+  let peaks = null, token = 0, raf = 0;
+  const N = 110;
+  const setIcon = () => { pp.innerHTML = au.paused ? `<span class="play" style="display:flex">${ic('play')}</span>` : ic('pause'); pp.setAttribute('aria-label', au.paused ? 'Reproducir' : 'Pausar'); };
+  const draw = () => {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+    const dpr = devicePixelRatio || 1;
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const g = cv.getContext('2d'), cs = getComputedStyle(document.documentElement);
+    const on = cs.getPropertyValue('--ac').trim(), off = cs.getPropertyValue('--bd').trim(), mu = cs.getPropertyValue('--mu').trim();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const frac = au.duration ? Math.min(1, au.currentTime / au.duration) : 0, bw = w / N;
+    for (let i = 0; i < N; i++) {
+      const v = peaks ? peaks[i] : 0.12, bh = Math.max(3, v * (h - 4)), x = i * bw;
+      g.fillStyle = (i + 0.5) / N <= frac ? on : (peaks ? off : mu + '55');
+      g.beginPath(); g.roundRect ? g.roundRect(x + bw * 0.18, (h - bh) / 2, Math.max(1.5, bw * 0.64), bh, 2) : g.rect(x + bw * 0.18, (h - bh) / 2, Math.max(1.5, bw * 0.64), bh); g.fill();
+    }
+    tm.textContent = `${fmtT(au.currentTime)} / ${fmtT(au.duration)}`;
+  };
+  const loop = () => { draw(); if (!au.paused) raf = requestAnimationFrame(loop); };
+  pp.onclick = () => au.paused ? au.play().catch(() => {}) : au.pause();
+  el.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { au.currentTime = Math.max(0, Math.min(au.duration || 0, au.currentTime + +b.dataset.j)); draw(); });
+  sp.onclick = () => { const r = SPEEDS[(SPEEDS.indexOf(au.playbackRate) + 1) % SPEEDS.length] || 1; au.playbackRate = au.defaultPlaybackRate = r; sp.textContent = r + '×'; };
+  const seek = (e) => { const r = cv.getBoundingClientRect(); if (au.duration) { au.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * au.duration; draw(); } };
+  cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); seek(e); cv.onpointermove = seek; };
+  cv.onpointerup = cv.onpointercancel = () => { cv.onpointermove = null; };
+  au.addEventListener('play', () => { setIcon(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); });
+  au.addEventListener('pause', () => { setIcon(); draw(); });
+  au.addEventListener('ended', () => { setIcon(); draw(); });
+  au.addEventListener('seeked', draw); au.addEventListener('timeupdate', () => au.paused && draw());
+  au.addEventListener('loadedmetadata', () => {
+    au.playbackRate = au.defaultPlaybackRate; peaks = null; draw();
+    const my = ++token;
+    if (au.duration < 5400 && au.currentSrc) peaksOf(au.currentSrc, N).then(p => { if (my === token) { peaks = p; draw(); } }).catch(() => {});
+  });
+  new ResizeObserver(draw).observe(cv);
+  setIcon(); players.add(draw);
+  return el;
+}
+// Al cambiar el tema claro/oscuro se redibujan las ondas con los colores nuevos
+new MutationObserver(() => players.forEach(d => d())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => players.forEach(d => d()));
 function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hide'), ms || 2800); }
 
 // ---------- Navegación ----------
@@ -316,6 +397,7 @@ function go(v) {
   if (v === 'book') bk ? openBook(bk.id) : renderBooks();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.t));
+['sttAudio', 'ttsAudio', 'bkAudio'].forEach(id => makePlayer($(id)));
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => go('home'));
 
 // Segmentos (botones de opción)
@@ -338,7 +420,7 @@ function setTheme(t) {
 }
 document.querySelectorAll('#theme button').forEach(b => b.onclick = () => setTheme(b.dataset.th));
 setTheme(localStorage.getItem('vf-tema') || 'auto');
-{ const h = new Date().getHours(); $('greet').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + ' 👋'; }
+{ const h = new Date().getHours(); $('greet').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') ; }
 
 // ---------- Recientes ----------
 const loadRecent = () => { try { return JSON.parse(localStorage.getItem('vf-recientes')) || []; } catch { return []; } };
@@ -351,12 +433,12 @@ function saveRecent(type, text) {
 function renderRecent() {
   const list = loadRecent(), el = $('l-home');
   $('clr').classList.toggle('hide', !list.length);
-  if (!list.length) { el.innerHTML = '<div class="empty"><div>🎙️</div><b>Aún no hay nada</b><p class="mu">Tus transcripciones y audios generados aparecerán aquí.</p></div>'; return; }
+  if (!list.length) { el.innerHTML = '<div class="empty"><div><svg class="ic"><use href="#i-wave"/></svg></div><b>Aún no hay nada</b><p class="mu">Tus transcripciones y audios generados aparecerán aquí.</p></div>'; return; }
   el.innerHTML = '';
   list.forEach(r => {
     const row = document.createElement('div'); row.className = 'row';
     const stt = r.type === 'stt';
-    row.innerHTML = `<span class="tag" style="--c:${stt ? '#dff3fd' : '#e6e4fd'}">${stt ? '🎧' : '🔊'}</span><div><b></b><span class="mu">${stt ? 'Transcripción' : 'Texto a voz'} · ${new Date(r.date).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>`;
+    row.innerHTML = `<span class="tag" style="--c:${stt ? '#dff3fd' : '#e6e4fd'};--k:${stt ? '#0284c7' : '#5b55e0'}">${ic(stt ? 'headphones' : 'volume')}</span><div><b></b><span class="mu">${stt ? 'Transcripción' : 'Texto a voz'} · ${new Date(r.date).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>`;
     row.querySelector('b').textContent = r.text.slice(0, 140);
     row.onclick = () => { if (stt) { $('sttOut').value = r.text; go('stt'); } else { $('ttsIn').value = r.text; go('tts'); } };
     el.appendChild(row);
@@ -373,7 +455,6 @@ document.querySelectorAll('.qa button').forEach(b => b.onclick = async () => {
   else if (q === 'tts') go('tts');
   else if (q === 'book') go('book');
 });
-$('fab').onclick = () => { go('stt'); toggleRec(); };
 
 // ---------- Utilidades ----------
 function prog(id, v, max) {
@@ -467,16 +548,14 @@ async function toggleRec() {
     recorder.onstop = () => {
       stream.getTracks().forEach(t => t.stop());
       clearInterval(recTimer);
-      $('recBtn').textContent = '🎙️ Grabar con micrófono';
-      $('fab').classList.remove('rec'); $('fab').textContent = '🎙️';
+      $('recBtn').innerHTML = ic('mic') + ' Grabar con micrófono';
       $('recInfo').textContent = '';
       setAudio(new Blob(chunksRec, { type: recorder.mimeType }), '🎙️ Grabación lista. Toca Transcribir.');
       toast('Grabación lista');
     };
     recorder.start();
     const t0 = Date.now();
-    $('recBtn').textContent = '■ Detener';
-    $('fab').classList.add('rec'); $('fab').textContent = '■';
+    $('recBtn').innerHTML = ic('stop') + ' Detener';
     recTimer = setInterval(() => {
       const s = Math.floor((Date.now() - t0) / 1000);
       $('recInfo').innerHTML = `<span class="dot"></span>Grabando ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -760,7 +839,7 @@ if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged
 const ttsEngine = seg('ttsEngine', (v) => {
   const sys = v === 'system';
   $('aiLangBox').classList.toggle('hide', sys); $('sysBox').classList.toggle('hide', !sys);
-  $('ttsBtn').textContent = sys ? '▶️ Reproducir' : '🔊 Generar audio';
+  $('ttsBtn').innerHTML = sys ? ic('play') + ' Reproducir' : ic('volume') + ' Generar audio';
 });
 $('ttsRate').oninput = () => $('rateVal').textContent = Number($('ttsRate').value).toFixed(1);
 $('stopBtn').onclick = () => { speechSynthesis.cancel(); $('stopBtn').classList.add('hide'); $('ttsBtn').classList.remove('hide'); $('ttsStatus').textContent = ''; };
@@ -907,8 +986,8 @@ async function azureVoices(cfg) {
 function fillAzureGroup() {
   const g = $('azureGroup'), cfg = azCfg();
   g.innerHTML = '';
-  if (!cfg?.voices?.length) { g.label = '☁️ Microsoft Azure: configúrala en Ajustes'; return; }
-  g.label = `☁️ Microsoft Azure (${cfg.voices.length} voces, necesita internet)`;
+  if (!cfg?.voices?.length) { g.label = 'Microsoft Azure: configúrala en Ajustes'; return; }
+  g.label = `Microsoft Azure (${cfg.voices.length} voces, necesita internet)`;
   cfg.voices.forEach(v => g.appendChild(new Option(v.label, 'azure:' + v.n)));
 }
 const STYLE_ES = { narration: 'narración', 'narration-professional': 'narración profesional', 'narration-relaxed': 'narración relajada', cheerful: 'alegre', sad: 'triste', calm: 'tranquilo', gentle: 'suave', serious: 'serio', angry: 'enfadado', excited: 'emocionado', friendly: 'amable', hopeful: 'esperanzado', empathetic: 'empático', fearful: 'con miedo', disgruntled: 'molesto', embarrassed: 'avergonzado', affectionate: 'cariñoso', lyrical: 'lírico (poesía)', whispering: 'susurrando', shouting: 'gritando', terrified: 'aterrado', unfriendly: 'antipático', chat: 'conversación', newscast: 'noticias', 'customerservice': 'atención al cliente', assistant: 'asistente', depressed: 'deprimido', envious: 'envidioso', poetry: 'poesía' };
@@ -1004,7 +1083,7 @@ function renderCmpList() {
       el.appendChild(row);
     }
   }
-  if (!azCfg()) { const p = document.createElement('p'); p.className = 'mu'; p.innerHTML = '☁️ Para comparar también las voces de Microsoft Azure, pon tu clave en <b>Ajustes</b>.'; el.appendChild(p); }
+  if (!azCfg()) { const p = document.createElement('p'); p.className = 'mu'; p.innerHTML = ic('cloud') + ' Para comparar también las voces de Microsoft Azure, pon tu clave en <b>Ajustes</b>.'; el.appendChild(p); }
 }
 $('cmpOpen').onclick = () => { show('cmp'); renderCmpList(); };
 $('cmpBack').onclick = () => go('tts');
@@ -1035,9 +1114,9 @@ $('cmpGo').onclick = async () => {
       const total = new Float32Array(all.reduce((n, a) => n + a.length, 0)); let off = 0; for (const a of all) { total.set(a, off); off += a.length; }
       const secs = (performance.now() - t0) / 1000;
       row.querySelector('p').textContent = `${(total.length / rate).toFixed(1)} s de audio · generado en ${secs.toFixed(1)} s`;
-      const au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(encodeWav(total, rate)); row.appendChild(au);
+      const au = document.createElement('audio'); row.appendChild(au); makePlayer(au); au.src = URL.createObjectURL(encodeWav(total, rate));
       au.onplay = () => res.querySelectorAll('audio').forEach(x => x !== au && x.pause());
-      const use = document.createElement('button'); use.className = 'btn p'; use.style.marginTop = '8px'; use.textContent = '✔ Usar esta voz';
+      const use = document.createElement('button'); use.className = 'btn p'; use.style.marginTop = '8px'; use.innerHTML = ic('check') + ' Usar esta voz';
       use.onclick = () => { $('ttsLang').value = v; $('ttsLang').onchange(); toast('Voz elegida: ' + name); go('tts'); };
       row.appendChild(use);
     } catch (e) {
@@ -1403,13 +1482,13 @@ async function renderBooks() {
   $('bkHome').classList.remove('hide'); $('bkView').classList.add('hide');
   const books = (await idb('books', 'readonly', s => s.getAll())).sort((a, b) => b.created - a.created);
   const el = $('bkList'); el.innerHTML = '';
-  if (!books.length) { el.innerHTML = '<div class="empty"><div>📚</div><b>Aún no tienes audiolibros</b><p class="mu">Abre un libro arriba para empezar.</p></div>'; return; }
+  if (!books.length) { el.innerHTML = '<div class="empty"><div><svg class="ic"><use href="#i-book"/></svg></div><b>Aún no tienes audiolibros</b><p class="mu">Abre un libro arriba para empezar.</p></div>'; return; }
   for (const b of books) {
     const done = await idb('pieces', 'readonly', s => s.count(bookRange(b.id)));
     const total = b.chapters.filter(c => c.sel).reduce((n, c) => n + c.n, 0) || 1;
     const pct = Math.min(100, Math.round(100 * done / total));
     const row = document.createElement('div'); row.className = 'row bkr';
-    row.innerHTML = `<span class="tag">📖</span><div><b></b><span class="mu">${b.chapters.length} capítulos · ${pct === 100 ? '✅ Listo' : pct ? pct + '% generado' : 'Sin empezar'}${bkLoop && bk?.id === b.id ? ' · ⏳ generando' : ''}</span><div class="mini"><i style="width:${pct}%"></i></div></div>`;
+    row.innerHTML = `<span class="tag" style="--c:#fde7d4;--k:#ea7a1a">${ic('book-open')}</span><div><b></b><span class="mu">${b.chapters.length} capítulos · ${pct === 100 ? '✅ Listo' : pct ? pct + '% generado' : 'Sin empezar'}${bkLoop && bk?.id === b.id ? ' · ⏳ generando' : ''}</span><div class="mini"><i style="width:${pct}%"></i></div></div>`;
     row.querySelector('b').textContent = b.title;
     row.onclick = () => openBook(b.id);
     el.appendChild(row);
@@ -1480,7 +1559,7 @@ function renderChapters() {
     const done = bk._done[i] || 0, full = chFull(i);
     const row = document.createElement('div'); row.className = 'row ch';
     row.innerHTML = `<input type="checkbox" ${c.sel ? 'checked' : ''}><div><b></b><span class="mu" id="chs-${i}"></span></div>` +
-      (full ? `<button class="ib" data-a="play" title="Escuchar">▶️</button><button class="ib p" data-a="dl" title="Descargar MP3">⬇️</button>` : '');
+      (full ? `<button class="ib" data-a="play" title="Escuchar">${ic('play')}</button><button class="ib p" data-a="dl" title="Descargar MP3">${ic('download')}</button>` : '');
     row.querySelector('b').textContent = c.title;
     row.querySelector(`#chs-${i}`).textContent = full ? '✅ Listo · ~' + fmtMin(words(c.text) / 150) : done ? `⏳ ${Math.floor(100 * done / c.n)}% generado` : '~' + fmtMin(words(c.text) / 150);
     row.querySelector('input').onchange = (e) => { c.sel = e.target.checked; saveBook(bk); updGo(); };
@@ -1508,14 +1587,14 @@ async function chapterBlob(i) {
 }
 
 $('bkZip').onclick = async () => {
-  const btn = $('bkZip'); btn.disabled = true; btn.textContent = '📦 Preparando…';
+  const btn = $('bkZip'); btn.disabled = true; btn.innerHTML = ic('archive') + ' Preparando…';
   try {
     await loadScript(LIB.zip);
     const zip = new JSZip();
     for (let i = 0; i < bk.chapters.length; i++) if (chFull(i)) zip.file(`${String(i + 1).padStart(2, '0')} - ${safe(bk.chapters[i].title)}.mp3`, await chapterBlob(i));
     download(await zip.generateAsync({ type: 'blob', compression: 'STORE' }), safe(bk.title) + '.zip');
   } catch (e) { toast('Error: ' + e.message); }
-  finally { btn.disabled = false; btn.textContent = '📦 Descargar todo (.zip)'; }
+  finally { btn.disabled = false; btn.innerHTML = ic('archive') + ' Descargar todo (.zip)'; }
 };
 
 $('bkDel').onclick = async () => {
@@ -1544,7 +1623,7 @@ function updGo() {
   const sel = bk.chapters.map((c, i) => [c, i]).filter(([c]) => c.sel);
   const allDone = sel.length && sel.every(([, i]) => chFull(i));
   const started = Object.keys(bk._done).length > 0;
-  $('bkGo').textContent = bkRunning ? '⏸ Pausar' : !sel.length ? 'Marca al menos un capítulo' : allDone ? '✅ Audiolibro listo' : started ? '▶️ Continuar' : '▶️ Generar audiolibro';
+  $('bkGo').innerHTML = bkRunning ? ic('pause') + ' Pausar' : !sel.length ? 'Marca al menos un capítulo' : allDone ? ic('check') + ' Audiolibro listo' : started ? ic('play') + ' Continuar' : ic('play') + ' Generar audiolibro';
   $('bkGo').disabled = !bkRunning && (!sel.length || allDone);
   $('bkGo').style.background = bkRunning ? 'var(--danger)' : '';
 }
