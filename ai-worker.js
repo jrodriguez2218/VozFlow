@@ -11,6 +11,34 @@ const PIPER_URL = {
   'es_MX-ald-medium': DS + 'es/es_MX/ald/medium/es_MX-ald-medium.onnx',
   'es_AR-daniela-high': RH + 'es/es_AR/daniela/high/es_AR-daniela-high.onnx',
 };
+// Voces Piper a 16 bits, alojadas con la app (voces/LEEME.md): pesan la mitad y suenan igual
+const LOCAL_VOZ = new URL('voces/', self.location.href).href;
+let F16 = null;
+function f16to32(buf) {
+  if (!F16) {
+    F16 = new Float32Array(65536);
+    for (let h = 0; h < 65536; h++) {
+      const s = h & 0x8000 ? -1 : 1, e = (h >> 10) & 31, f = h & 1023;
+      F16[h] = e === 0 ? s * f * 2 ** -24 : e === 31 ? (f ? NaN : s * Infinity) : s * (1 + f / 1024) * 2 ** (e - 15);
+    }
+  }
+  const src = new Uint16Array(buf), out = new Float32Array(src.length);
+  for (let i = 0; i < src.length; i++) out[i] = F16[src[i]];
+  return out;
+}
+// .vfs = 'VFS1' + largo + JSON {n, r:[[posición, bytes]]} + el modelo sin pesos; se vuelven a poner en su sitio
+function rebuildModel(vfs, w32) {
+  const jl = new DataView(vfs.buffer, vfs.byteOffset + 4, 4).getUint32(0, true);
+  const meta = JSON.parse(new TextDecoder().decode(vfs.subarray(8, 8 + jl)));
+  const skel = vfs.subarray(8 + jl), wb = new Uint8Array(w32.buffer), out = new Uint8Array(meta.n);
+  let sp = 0, wp = 0, cur = 0;
+  for (const [off, ln] of meta.r) {
+    out.set(skel.subarray(sp, sp + off - cur), cur); sp += off - cur;
+    out.set(wb.subarray(wp, wp + ln), off); wp += ln; cur = off + ln;
+  }
+  out.set(skel.subarray(sp), cur);
+  return out;
+}
 const KOKORO = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 const PHON = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
 const PHON_JS = 'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/dist/piper-o91UDS6e.js';
@@ -112,10 +140,19 @@ async function piperVoice(id, P) {
   const url = PIPER_URL[id];
   if (!url) throw new Error('Voz desconocida');
   const cfg = JSON.parse(await (await fetchCached(url + '.json')).text());
-  const model = await fetchCached(url, say('la voz'));
+  // Quien ya la descargó entera la sigue usando; si no, se baja la versión de 16 bits (la mitad) desde la propia app
+  const old = await (await caches.open('vozflow-voces')).match(url);
+  let model;
+  if (old) model = await old.arrayBuffer();
+  else {
+    const skel = await fetchCached(LOCAL_VOZ + id + '.vfs');
+    const w16 = await fetchCached(LOCAL_VOZ + id + '.w16', say('la voz'));
+    P({ type: 'status', text: 'Preparando la voz…', busy: true });
+    model = rebuildModel(new Uint8Array(await skel.arrayBuffer()), f16to32(await w16.arrayBuffer()));
+  }
   P({ type: 'status', text: 'Preparando la voz…', busy: true });
   if (piperCur) { try { await piperCur.session.release(); } catch {} piperCur = null; }
-  const session = await ort.InferenceSession.create(await model.arrayBuffer(), { executionProviders: ['wasm'] });
+  const session = await ort.InferenceSession.create(model, { executionProviders: ['wasm'] });
   P({ type: 'ready' });
   return (piperCur = { id, cfg, session });
 }

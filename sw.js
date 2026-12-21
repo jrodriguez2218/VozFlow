@@ -2,7 +2,7 @@
 // de aislamiento (COOP/COEP) que GitHub Pages no envía: sin ellas la IA solo puede
 // usar 1 núcleo del procesador.
 // (Los modelos de IA y las voces los guarda la propia app en la caché del navegador.)
-const CACHE = 'vozflow-v13';
+const CACHE = 'vozflow-v14';
 const CORE = ['./', './index.html', './ai-worker.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 function isolate(r) {
@@ -36,6 +36,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   // La app: primero internet (para recibir mejoras); si no hay, la copia guardada.
+  // Las voces las guarda la propia app en su caché: aquí no se duplican
+  if (url.origin === location.origin && url.pathname.includes('/voces/')) return;
   if (url.origin === location.origin) {
     e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return isolate(r); })
       .catch(() => caches.match(e.request).then(r => isolate(r || caches.match('./index.html')))));
