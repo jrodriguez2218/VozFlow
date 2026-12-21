@@ -7,6 +7,7 @@ App web instalable (PWA) para pasar audio a texto, texto a voz y crear audiolibr
 - **Modo Poema**: pausa en cada verso y entre estrofas, con un ritmo más pausado.
 - **Audiolibros**: abre un PDF, EPUB, Word o TXT, detecta los capítulos y genera un MP3 por capítulo. Puedes pausar y continuar después, y descargarlo todo en .zip.
 - Los modelos de IA se descargan la primera vez y quedan guardados; después funciona sin internet.
+- La IA trabaja en un proceso aparte (Web Worker), así la pantalla nunca se congela, y usa varios núcleos del procesador gracias a las cabeceras de aislamiento que añade el service worker.
 
 ## Cómo probarla
 Abre `index.html` desde un servidor web (por ejemplo GitHub Pages) y, en Chrome para Android, toca **Instalar**. Funciona mejor en Chrome o Edge.

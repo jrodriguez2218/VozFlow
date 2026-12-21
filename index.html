@@ -244,8 +244,6 @@ audio{width:100%;margin-top:12px;height:42px}
 <div id="toast" class="hide"></div>
 
 <script type="module">
-import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.1';
-env.allowLocalModels = false;
 
 const $ = (id) => document.getElementById(id);
 function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hide'), ms || 2800); }
@@ -329,37 +327,37 @@ function prog(id, v, max) {
 }
 const progHide = (id) => $(id).classList.add('hide');
 
-const cache = {};
-async function getPipe(task, model, progId, statusEl, forceWasm = false) {
-  const key = task + model + (forceWasm ? ':wasm' : '');
-  if (cache[key]) return cache[key];
-  prog(progId);
-  const files = {};
-  const opts = {
-    progress_callback: (p) => {
-      if (p.status === 'progress' && p.total) {
-        files[p.file] = [p.loaded, p.total];
-        const [l, t] = Object.values(files).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
-        prog(progId, l, t);
-        statusEl.textContent = `Descargando modelo… ${(l / 1e6).toFixed(1)} / ${(t / 1e6).toFixed(1)} MB (solo la primera vez)`;
-      }
-    },
+// ---------- IA en un proceso aparte (ai-worker.js): la pantalla nunca se congela ----------
+let AI = null, aiSeq = 0;
+const aiPend = {};
+function aiWorker() {
+  if (AI) return AI;
+  AI = new Worker('ai-worker.js');
+  AI.onmessage = ({ data }) => {
+    const p = aiPend[data.id]; if (!p) return;
+    if (data.progress) { p.onP && p.onP(data.progress); return; }
+    delete aiPend[data.id];
+    data.error ? p.rej(new Error(data.error)) : p.res(data.result);
   };
-  const isAsr = task === 'automatic-speech-recognition';
-  let pipe;
-  try {
-    // WebGPU solo para la transcripción (el modelo de voz MMS no es compatible)
-    if (!isAsr || forceWasm || !navigator.gpu) throw 0;
-    // q4 en el decodificador favorece los bucles: usamos fp16 (o fp32 si la GPU no lo admite)
-    const adapter = await navigator.gpu.requestAdapter();
-    const f16 = adapter?.features.has('shader-f16');
-    pipe = await pipeline(task, model, { ...opts, device: 'webgpu', dtype: { encoder_model: 'fp32', decoder_model_merged: f16 ? 'fp16' : 'fp32' } });
-  } catch {
-    pipe = await pipeline(task, model, { ...opts, dtype: isAsr ? 'q8' : undefined });
-  }
-  progHide(progId);
-  return (cache[key] = pipe);
+  AI.onerror = (e) => { // si el proceso se cae (p. ej. sin memoria), se avisa y se crea otro la próxima vez
+    console.error(e); AI = null;
+    for (const id in aiPend) { aiPend[id].rej(new Error('El proceso de IA se detuvo (¿poca memoria?). Prueba con una calidad más ligera.')); delete aiPend[id]; }
+  };
+  return AI;
 }
+function ai(fn, args, onP) {
+  return new Promise((res, rej) => {
+    const id = ++aiSeq; aiPend[id] = { res, rej, onP };
+    const transfer = args.filter(a => a instanceof Float32Array).map(a => a.buffer);
+    aiWorker().postMessage({ id, fn, args }, transfer);
+  });
+}
+// Muestra en pantalla el progreso que manda el proceso de IA
+const aiProg = (ui) => (p) => {
+  if (p.type === 'dl' && p.total) { prog(ui.progId, p.loaded, p.total); ui.st.textContent = `Descargando ${p.what}… ${(p.loaded / 1e6).toFixed(1)} / ${(p.total / 1e6).toFixed(1)} MB (solo la primera vez)`; }
+  else if (p.type === 'status') { ui.st.textContent = p.text; if (p.busy) prog(ui.progId); }
+  else if (p.type === 'ready') progHide(ui.progId);
+};
 
 function encodeWav(samples, rate) {
   const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
@@ -510,7 +508,7 @@ $('sttBtn').onclick = async () => {
   btn.disabled = true;
   try {
     st.textContent = 'Preparando…';
-    let asr = await getPipe('automatic-speech-recognition', sttModel(), 'sttProg', st);
+    const model = sttModel(), onP = aiProg({ progId: 'sttProg', st });
     st.textContent = 'Leyendo audio…';
     const audio = await decodeTo16k(audioBlob);
     const chunks = splitOnSilence(audio);
@@ -524,19 +522,16 @@ $('sttBtn').onclick = async () => {
       { ...base, no_repeat_ngram_size: 4, repetition_penalty: 1.15 },
       { ...base, no_repeat_ngram_size: 3, repetition_penalty: 1.3, do_sample: true, temperature: 0.4 },
     ];
-    const run = async (chunk, opts) => {
-      try { return (await asr(chunk, opts)).text; }
-      catch (e) {
-        console.warn('WebGPU falló, usando CPU', e);
-        asr = await getPipe('automatic-speech-recognition', sttModel(), 'sttProg', st, true);
-        return (await asr(chunk, opts)).text;
-      }
-    };
+    // Cada fragmento se manda como copia propia al proceso de IA
+    const run = (chunk, opts) => ai('asr', [model, chunk.slice(), opts], onP);
     const out = [];
     $('sttOut').value = '';
+    let tFirst = 0;
     for (let i = 0; i < chunks.length; i++) {
+      if (i === 1) tFirst = performance.now();
       prog('sttProg', i + 0.5, chunks.length);
-      st.textContent = `Transcribiendo fragmento ${i + 1} de ${chunks.length}…`;
+      const left = i >= 2 ? ` · quedan ~${fmtMin((performance.now() - tFirst) / (i - 1) * (chunks.length - i) / 60000)}` : '';
+      st.textContent = `Transcribiendo fragmento ${i + 1} de ${chunks.length}…${left}`;
       let best = null;
       for (let a = 0; a < attempts.length; a++) {
         if (a > 0) st.textContent = `Fragmento ${i + 1}: corrigiendo repeticiones (intento ${a + 1})…`;
@@ -625,90 +620,17 @@ function piecesFor(text, mode) {
   return out;
 }
 
-// ---------- Voces Piper (naturales, sin internet tras la primera descarga) ----------
-const PIPER_HF = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/';
-const PIPER_PATH = {
-  'es_ES-sharvard-medium': 'es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx',
-  'es_ES-davefx-medium': 'es/es_ES/davefx/medium/es_ES-davefx-medium.onnx',
-  'es_MX-claude-high': 'es/es_MX/claude/high/es_MX-claude-high.onnx',
-  'es_MX-ald-medium': 'es/es_MX/ald/medium/es_MX-ald-medium.onnx',
-};
-const PHON = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize';
-const PHON_JS = 'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/dist/piper-o91UDS6e.js';
-const ORT = 'https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/';
-
-// Descarga con progreso y guarda en la caché del navegador
-async function fetchCached(url, onProg) {
-  const c = await caches.open('vozflow-voces');
-  const hit = await c.match(url);
-  if (hit) return hit.blob();
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('No se pudo descargar la voz (' + r.status + ')');
-  const total = +r.headers.get('content-length') || 0, reader = r.body.getReader(), parts = [];
-  let got = 0;
-  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; onProg && onProg(got, total); }
-  const blob = new Blob(parts);
-  try { await c.put(url, new Response(blob)); } catch (e) { console.warn('No se pudo guardar en caché', e); }
-  return blob;
-}
-
-let phonUrls = null, piperCur = null;
-async function piperVoice(id, ui) {
-  if (piperCur?.id === id) return piperCur;
-  await loadScript(ORT + 'ort.min.js');
-  ort.env.wasm.wasmPaths = ORT;
-  const say = (what) => (got, total) => { if (total) { prog(ui.progId, got, total); ui.st.textContent = `Descargando ${what}… ${(got / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB (solo la primera vez)`; } };
-  if (!phonUrls) {
-    const wasm = await fetchCached(PHON + '.wasm', say('pronunciación'));
-    const data = await fetchCached(PHON + '.data', say('diccionario de pronunciación'));
-    phonUrls = { wasm: URL.createObjectURL(wasm), data: URL.createObjectURL(data) };
-  }
-  const path = PIPER_PATH[id];
-  const cfg = JSON.parse(await (await fetchCached(PIPER_HF + path + '.json')).text());
-  const model = await fetchCached(PIPER_HF + path, say('la voz'));
-  ui.st.textContent = 'Preparando la voz…'; prog(ui.progId);
-  if (piperCur) { try { await piperCur.session.release(); } catch {} piperCur = null; }
-  const session = await ort.InferenceSession.create(await model.arrayBuffer(), { executionProviders: ['wasm'] });
-  progHide(ui.progId);
-  return (piperCur = { id, cfg, session });
-}
-
-async function phonemize(text, lang) {
-  const { createPiperPhonemize } = await import(PHON_JS);
-  return new Promise((resolve, reject) => {
-    createPiperPhonemize({
-      print: (d) => resolve(JSON.parse(d).phoneme_ids),
-      printErr: (m) => console.warn(m),
-      locateFile: (u) => u.endsWith('.wasm') ? phonUrls.wasm : u.endsWith('.data') ? phonUrls.data : u,
-    }).then(m => m.callMain(['-l', lang, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data'])).catch(reject);
-  });
-}
-
+// ---------- Voces (Piper naturales y MMS básicas), generadas en el proceso de IA ----------
 async function loadVoice(voice, ui) {
   const [kind, id] = voice.split(':');
-  if (kind === 'piper') await piperVoice(id, ui);
-  else await getPipe('text-to-speech', id, ui.progId, ui.st);
+  await ai('loadVoice', [kind, id], aiProg(ui));
 }
 
 // Genera un trozo de voz con la voz elegida → { audio: Float32Array, rate }
 async function synth(voice, text, speed, ui) {
   const [kind, id, spk] = voice.split(':');
   if (!/\p{L}/u.test(text)) return { audio: new Float32Array(0), rate: kind === 'piper' ? 22050 : 16000 };
-  if (kind === 'mms') {
-    const tts = await getPipe('text-to-speech', id, ui.progId, ui.st);
-    const out = await tts(prepTTS(text, id));
-    return { audio: out.audio, rate: out.sampling_rate };
-  }
-  const v = await piperVoice(id, ui), inf = v.cfg.inference;
-  const ids = await phonemize(text, v.cfg.espeak.voice);
-  const feeds = {
-    input: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
-    input_lengths: new ort.Tensor('int64', BigInt64Array.from([ids.length], BigInt)),
-    scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale, inf.length_scale / (speed || 1), inf.noise_w])),
-  };
-  if (v.cfg.num_speakers > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(spk || 0)]));
-  const { output } = await v.session.run(feeds);
-  return { audio: output.data, rate: v.cfg.audio.sample_rate };
+  return ai('tts', [kind, id, +(spk || 0), kind === 'mms' ? prepTTS(text, id) : text, speed || 1], aiProg(ui));
 }
 
 const ttsMode = seg('ttsMode', (v) => {
@@ -722,7 +644,7 @@ function voiceNote() {
   $('speedBox').classList.toggle('hide', !piper);
   $('voiceNote').textContent = piper ? 'Voz natural. La primera vez descarga ~65 MB (más 18 MB de pronunciación compartidos); después funciona sin internet.' : 'Voz básica y más robótica, pero ligera (~30 MB). Útil para otros idiomas.';
 }
-$('ttsLang').onchange = () => { voiceNote(); try { localStorage.setItem('vf-voz', $('ttsLang').value); } catch {} };
+$('ttsLang').onchange = () => { voiceNote(); if ($('ttsBtn').disabled) toast('La nueva voz se usará la próxima vez que generes'); try { localStorage.setItem('vf-voz', $('ttsLang').value); } catch {} };
 { const v = localStorage.getItem('vf-voz'); if (v && [...$('ttsLang').options].some(o => o.value === v)) $('ttsLang').value = v; voiceNote(); }
 
 $('previewBtn').onclick = async () => {
@@ -819,7 +741,7 @@ const LIB = {
   lame: 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js',
 };
 const scripts = {};
-const loadScript = (u) => scripts[u] ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => { delete scripts[u]; rej(new Error('No se pudo cargar una librería (¿sin internet?)')); }; document.head.appendChild(s); });
+const loadScript = (u) => scripts[u] ||= new Promise((res, rej) => { const s = document.createElement('script'); s.crossOrigin = 'anonymous'; s.src = u; s.onload = res; s.onerror = () => { delete scripts[u]; rej(new Error('No se pudo cargar una librería (¿sin internet?)')); }; document.head.appendChild(s); });
 
 // Base de datos local: libros y trozos de audio ya generados
 let dbP;
@@ -1171,7 +1093,14 @@ let instEv = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; $('instb').classList.remove('hide'); });
 $('instb').onclick = async () => { if (!instEv) return; instEv.prompt(); await instEv.userChoice; instEv = null; $('instb').classList.add('hide'); };
 if (matchMedia('(display-mode: standalone)').matches) $('insttxt').textContent = '✅ Ya estás usando VozFlow como app.';
-if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+// El service worker añade las cabeceras que permiten usar varios núcleos del procesador.
+// La primera vez hay que recargar una sola vez para que se apliquen.
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  const servedBySW = !!navigator.serviceWorker.controller; // si ya venía del SW y no está aislada, el navegador no lo admite: no recargar
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    if (!self.crossOriginIsolated && !servedBySW && !sessionStorage.getItem('vf-coi')) { sessionStorage.setItem('vf-coi', '1'); location.reload(); }
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>
