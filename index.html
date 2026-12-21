@@ -144,7 +144,7 @@ audio{width:100%;margin-top:12px;height:42px}
  <div class="card">
   <b><span class="tag" style="--c:#dcf5e5">📝</span>Transcripción</b>
   <textarea id="sttOut" placeholder="Aquí aparecerá el texto…"></textarea>
-  <div class="btns" style="margin-top:10px"><button class="btn" id="copyBtn">📋 Copiar</button><button class="btn" id="txtBtn">⬇️ .txt</button><button class="btn" id="toTtsBtn">🔊 Escuchar</button></div>
+  <div class="btns" style="margin-top:10px"><button class="btn" id="copyBtn">📋 Copiar</button><button class="btn" id="sttShare">📤 Compartir</button><button class="btn" id="txtBtn">⬇️ .txt</button><button class="btn" id="toTtsBtn">🔊 Escuchar</button></div>
  </div>
 </section>
 
@@ -205,7 +205,7 @@ audio{width:100%;margin-top:12px;height:42px}
  <div class="card hide" id="ttsResult">
   <b><span class="tag" style="--c:#dcf5e5">🎵</span>Tu audio</b>
   <audio id="ttsAudio" controls></audio>
-  <div class="btns" style="margin-top:10px"><a id="wavLink" class="btn p" download="audio.wav">⬇️ Descargar .wav</a></div>
+  <div class="btns" style="margin-top:10px"><button class="btn p" id="ttsShare">📤 Compartir (WhatsApp…)</button><a id="wavLink" class="btn" download="audio.wav">⬇️ Descargar .wav</a></div>
  </div>
 </section>
 
@@ -547,7 +547,7 @@ function collapseRepeats(text) {
   }
   return toks.join(' ');
 }
-window._test = { loopScore, collapseRepeats, splitOnSilence, prepTTS: (...a) => prepTTS(...a), splitText: (...a) => splitText(...a), piecesFor: (...a) => piecesFor(...a), synth: (...a) => synth(...a), wavToFloat: (...a) => wavToFloat(...a), encodeWav: (...a) => encodeWav(...a), fillAzureGroup: () => fillAzureGroup(), voiceNote: () => voiceNote(), curVoice: () => curVoice() };
+window._test = { normEs: (...a) => normEs(...a), loopScore, collapseRepeats, splitOnSilence, prepTTS: (...a) => prepTTS(...a), splitText: (...a) => splitText(...a), piecesFor: (...a) => piecesFor(...a), synth: (...a) => synth(...a), wavToFloat: (...a) => wavToFloat(...a), encodeWav: (...a) => encodeWav(...a), fillAzureGroup: () => fillAzureGroup(), voiceNote: () => voiceNote(), curVoice: () => curVoice() };
 
 $('sttBtn').onclick = async () => {
   if (!audioBlob) return;
@@ -654,8 +654,51 @@ function splitText(text, max = 250) {
   return out;
 }
 
-// Trozos a leer con la pausa que va después de cada uno (en segundos)
-function piecesFor(text, mode) {
+// ---------- Pausas naturales (versión 2): frase a frase, con pausas según la puntuación ----------
+const ABBR = new Set('sr sra srta dr dra lic ing prof arq ud uds vd vds etc ej pp pág págs cap núm no aprox av avda cía tel art fig vol vs dto depto uu sto sta mr mrs ms st jr gral cnel tte pbro mons'.split(' '));
+// Párrafos: línea en blanco, o salto de línea tras punto final (los saltos a mitad de frase de los PDF se unen)
+const paragraphs = (text) => text.replace(/\r/g, '').split(/\n\s*\n|(?<=[.!?…:»”"])[ \t]*\n|\n(?=[ \t]*[—–-][ \t]*\S)/)
+  .map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+function sentences(p) {
+  const out = [], re = /([.!?…]+)(["»”’')\]]*)\s+(?=["«“¿¡(—–-]?\s*[\p{Lu}0-9])/gu;
+  let start = 0, m;
+  while ((m = re.exec(p))) {
+    const w = ((p.slice(start, m.index).match(/(\S+)$/) || [, ''])[1]).toLowerCase().replace(/^[^\p{L}]+/u, '');
+    if (m[1] === '.' && (ABBR.has(w) || /^\p{L}$/u.test(w))) continue; // "Sr. Pérez", iniciales "J. R."
+    out.push(p.slice(start, m.index + m[1].length + m[2].length).trim()); start = re.lastIndex;
+  }
+  if (p.slice(start).trim()) out.push(p.slice(start).trim());
+  return out;
+}
+// Frases muy largas: se cortan por punto y coma, dos puntos o comas, con una pausa corta
+function cutLong(s, max) {
+  const res = [];
+  while (s.length > max) {
+    let cut = Math.max(s.lastIndexOf('; ', max), s.lastIndexOf(': ', max)), pause = 0.25;
+    if (cut < max / 3) { cut = s.lastIndexOf(', ', max); pause = 0.15; }
+    if (cut < max / 3) { cut = s.lastIndexOf(' ', max); pause = 0.04; }
+    if (cut < 1) { cut = max; pause = 0.04; }
+    res.push({ t: s.slice(0, cut + 1).trim(), pause }); s = s.slice(cut + 1).trim();
+  }
+  if (s) res.push({ t: s, pause: 0 });
+  return res;
+}
+const endPause = (s) => /(…|\.\.\.)["»”’')\]]*$/.test(s) ? 0.6 : /[?!]["»”’')\]]*$/.test(s) ? 0.45 : /[:;]$/.test(s) ? 0.3 : 0.38;
+
+// Trozos a leer con la pausa que va después de cada uno (en segundos).
+// ver 1 = reparto antiguo (libros con audio ya generado así); ver 2 = pausas naturales.
+// Azure hace sus propias pausas dentro de un trozo: se le mandan trozos grandes (menos peticiones).
+function piecesFor(text, mode, ver = 2, voice = '') {
+  if (mode !== 'poem' && ver === 2) {
+    const out = [], big = voice.startsWith('azure:');
+    for (const p of paragraphs(text)) {
+      if (big) splitText(p, 400).forEach(t => out.push({ t, pause: 0.1 }));
+      else for (const s of sentences(p)) { const ps = cutLong(s, 220); ps[ps.length - 1].pause = endPause(s); out.push(...ps); }
+      if (out.length) out[out.length - 1].pause = 0.8; // fin de párrafo
+    }
+    if (out.length) out[out.length - 1].pause = 0.5;
+    return out;
+  }
   if (mode !== 'poem') return splitText(text).map(t => ({ t, pause: 0.3 }));
   const out = [];
   for (const line of text.split(/\r?\n/)) {
@@ -768,8 +811,9 @@ $('azClear').onclick = () => { localStorage.removeItem('vf-azure'); $('azKey').v
 async function synth(voice, text, speed, ui) {
   const [kind, id, spk] = voice.split(':');
   if (!/\p{L}/u.test(text)) return { audio: new Float32Array(0), rate: { piper: 22050, mms: 16000 }[kind] || 24000 };
-  if (kind === 'azure') return azureTTS(id, spk || '', text, speed, ui);
-  return ai('tts', [kind, id, +(spk || 0), kind === 'mms' ? prepTTS(text, id) : text, speed || 1], aiProg(ui));
+  if (kind === 'azure') return azureTTS(id, spk || '', text, speed, ui); // Azure ya lee bien números y abreviaturas
+  const es = kind === 'piper' || kind === 'kokoro' || /spa$/.test(id);
+  return ai('tts', [kind, id, +(spk || 0), es ? normEs(text) : text, speed || 1], aiProg(ui));
 }
 
 const ttsMode = seg('ttsMode', (v) => {
@@ -840,7 +884,7 @@ $('cmpGo').onclick = async () => {
   try { localStorage.setItem('vf-cmp', JSON.stringify(voices)); } catch {}
   const btn = $('cmpGo'); btn.disabled = true;
   const res = $('cmpRes'); res.innerHTML = ''; $('cmpResPanel').classList.remove('hide');
-  const pieces = piecesFor(text, cmpMode()), speed = cmpMode() === 'poem' ? 0.9 : 1;
+  const speed = cmpMode() === 'poem' ? 0.9 : 1;
   for (let k = 0; k < voices.length; k++) {
     const v = voices[k], name = $('ttsLang').querySelector(`option[value="${v}"]`)?.textContent || v;
     const row = document.createElement('div'); row.className = 'card'; row.style.cssText = 'box-shadow:none;border:1px solid var(--bd);margin:8px 0';
@@ -851,6 +895,7 @@ $('cmpGo').onclick = async () => {
       st.textContent = `Voz ${k + 1} de ${voices.length}: ${name}…`;
       await loadVoice(v, ui);
       st.textContent = `Voz ${k + 1} de ${voices.length}: ${name}…`;
+      const pieces = piecesFor(text, cmpMode(), 2, v);
       const t0 = performance.now(), all = []; let rate = 22050;
       for (const p of pieces) { const o = await synth(v, p.t, speed, ui); rate = o.rate; all.push(o.audio, new Float32Array(Math.round(rate * p.pause))); }
       const total = new Float32Array(all.reduce((n, a) => n + a.length, 0)); let off = 0; for (const a of all) { total.set(a, off); off += a.length; }
@@ -894,7 +939,7 @@ $('ttsBtn').onclick = async () => {
     st.textContent = 'Preparando…';
     const voice = curVoice(), speed = +$('ttsSpeed').value, ui = { progId: 'ttsProg', st };
     await loadVoice(voice, ui);
-    const pieces = piecesFor(text, ttsMode());
+    const pieces = piecesFor(text, ttsMode(), 2, voice);
     const all = []; let rate = 16000;
     for (let i = 0; i < pieces.length; i++) {
       prog('ttsProg', i + 0.5, pieces.length);
@@ -906,7 +951,7 @@ $('ttsBtn').onclick = async () => {
     const total = new Float32Array(all.reduce((n, a) => n + a.length, 0));
     let o = 0; for (const a of all) { total.set(a, o); o += a.length; }
     const url = URL.createObjectURL(encodeWav(total, rate));
-    $('ttsAudio').src = url; $('wavLink').href = url;
+    $('ttsAudio').src = url; $('wavLink').href = url; lastTts = { audio: total, rate };
     $('ttsResult').classList.remove('hide');
     $('ttsAudio').play().catch(() => {});
     saveRecent('tts', text);
@@ -933,14 +978,124 @@ function numEs(n) {
   if (n < 1e9) { const m = n / 1e6 | 0; return (m === 1 ? 'un millón' : apoc(numEs(m)) + ' millones') + (n % 1e6 ? ' ' + numEs(n % 1e6) : ''); }
   return String(n);
 }
-function prepTTS(text, model) {
-  if (!/spa$/.test(model)) return text;
-  return text
-    .replace(/\b\d{1,3}(?:\.\d{3})+\b/g, (m) => m.replace(/\./g, ''))
-    .replace(/(\d+),(\d+)/g, (_, a, b) => numEs(+a) + ' coma ' + numEs(+b))
-    .replace(/(\d+)\s*%/g, (_, a) => numEs(+a) + ' por ciento')
-    .replace(/\d+/g, (m) => m.length > 9 ? m.split('').map(d => U[+d]).join(' ') : numEs(+m));
+// ---------- Texto preparado para leer en voz alta (español) ----------
+// Convierte cifras, fechas, horas, abreviaturas, siglas y símbolos en palabras.
+const MES = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const ORD = ['', 'primero', 'segundo', 'tercero', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo'];
+const LETRA = { A: 'a', B: 'be', C: 'ce', D: 'de', E: 'e', F: 'efe', G: 'ge', H: 'hache', I: 'i', J: 'jota', K: 'ka', L: 'ele', M: 'eme', N: 'ene', Ñ: 'eñe', O: 'o', P: 'pe', Q: 'cu', R: 'erre', S: 'ese', T: 'te', U: 'u', V: 'uve', W: 'uve doble', X: 'equis', Y: 'i griega', Z: 'zeta', Á: 'a', É: 'e', Í: 'i', Ó: 'o', Ú: 'u' };
+const PALABRA2 = new Set('YO NO SI SÍ EL LA UN DE EN MI TU SU YA AL LO LE ES SE TE ME NI OS AY OH HA HE VA DA DI FE VE'.split(' '));
+const UNIT = { 'km/h': ['kilómetro por hora', 'kilómetros por hora'], km: ['kilómetro', 'kilómetros'], kg: ['kilo', 'kilos'], cm: ['centímetro', 'centímetros'], mm: ['milímetro', 'milímetros'], mg: ['miligramo', 'miligramos'], ml: ['mililitro', 'mililitros'], m: ['metro', 'metros'], g: ['gramo', 'gramos'], l: ['litro', 'litros'], h: ['hora', 'horas'], min: ['minuto', 'minutos'], seg: ['segundo', 'segundos'], s: ['segundo', 'segundos'] };
+const ROM = { I: 1, V: 5, X: 10, L: 50, C: 100, M: 1000 };
+const romano = (r) => { let n = 0; for (let i = 0; i < r.length; i++) { const a = ROM[r[i]], b = ROM[r[i + 1]] || 0; n += a < b ? -a : a; } return n; };
+const digitos = (d) => d.split('').map(x => U[+x]).join(' ');
+const decimal = (d) => d.startsWith('0') || d.length > 3 ? digitos(d) : numEs(+d);
+const horaEs = (h) => (h === 1 || h === 13 ? 'una' : h === 21 ? 'veintiuna' : numEs(h));
+function siglaEs(w) {
+  if (w === 'OK') return 'okey';
+  if (w.length === 2 && PALABRA2.has(w)) return w.toLowerCase();
+  // Se lee como palabra si es pronunciable (ONU, OTAN, UNAM, FIFA, IVA); si no, letra a letra (PDF, DNI, USB)
+  const pron = w.length > 2 && /[AEIOUÁÉÍÓÚ]/.test(w) && !/[^AEIOUÁÉÍÓÚ]{2}/.test(w.replace(/^(BL|BR|CL|CR|DR|FL|FR|GL|GR|PL|PR|TR)/, 'B').replace(/(?<=[AEIOU])(BL|BR|CL|CR|DR|FL|FR|GL|GR|PL|PR|TR)(?=[AEIOU])/g, 'B').replace(/[NRLS](?=[BCDFGJKLMNPQRSTVZ][AEIOU])/g, '')) && /[AEIOUÁÉÍÓÚLNRSDZM]$/.test(w);
+  return pron ? w[0] + w.slice(1).toLowerCase() : w.split('').map(c => LETRA[c] || c).join(' ');
 }
+function numToWords(text) {
+  return text
+    // miles con punto o coma: 1.200.000 / 1,200 / 1.250,50 / 1,250.50
+    .replace(/\b\d{1,3}(?:\.\d{3})+,\d+\b/g, (m) => m.replace(/\./g, ''))
+    .replace(/\b\d{1,3}(?:,\d{3})+\.\d+\b/g, (m) => m.replace(/,/g, ''))
+    .replace(/\b\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*(?![\d.,]\d)/g, (m) => m.replace(/[.,]/g, ''))
+    .replace(/\b(\d+),(\d+)\b/g, (_, a, b) => numEs(+a) + ' coma ' + decimal(b))
+    .replace(/\b(\d+)\.(\d+)\b/g, (_, a, b) => numEs(+a) + ' punto ' + decimal(b))
+    // "1 libro" → "un libro", "21 años" → "veintiún años" (pero "1 de enero" sigue igual)
+    .replace(/\b(\d+)\b(?=\s+(?!de\b|del\b|y\b|o\b|a\b|en\b|por\b)\p{L})/gu, (m) => m.length > 9 || /^0\d/.test(m) ? digitos(m) : numEs(+m).replace(/uno$/, (+m % 100 === 21 ? 'ún' : 'un')).replace(/veintiun$/, 'veintiún'))
+    .replace(/\b\d+\b/g, (m) => m.length > 9 || /^0\d/.test(m) ? digitos(m) : numEs(+m));
+}
+function normEs(text) {
+  let t = text
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu, '')
+    .replace(/https?:\/\/\S+|www\.\S+/gi, 'enlace')
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, 'correo')
+    .replace(/[*_~^|`]+/g, ' ').replace(/\s*•\s*/g, ', ')
+    // abreviaturas
+    .replace(/\bEE\.\s?UU\.?/g, 'Estados Unidos').replace(/\bEEUU\b/g, 'Estados Unidos')
+    .replace(/\bSrta\./g, 'señorita').replace(/\bSra\./g, 'señora').replace(/\bSr\./g, 'señor')
+    .replace(/\bDra\./g, 'doctora').replace(/\bDr\./g, 'doctor').replace(/\bLic\./g, 'licenciado').replace(/\bIng\./g, 'ingeniero').replace(/\bProf\./g, 'profesor').replace(/\bArq\./g, 'arquitecto').replace(/\bGral\./g, 'general')
+    .replace(/\bUds\./g, 'ustedes').replace(/\bUd\./g, 'usted').replace(/\bVds\./g, 'ustedes').replace(/\bVd\./g, 'usted')
+    .replace(/\bSto\./g, 'santo').replace(/\bSta\./g, 'santa')
+    .replace(/\betc\.(?=\s*$|\s+[\p{Lu}¿¡])/gu, 'etcétera.').replace(/\betc\./g, 'etcétera')
+    .replace(/\bp\.\s?ej\./gi, 'por ejemplo').replace(/\baprox\./gi, 'aproximadamente')
+    .replace(/\bAvda?\./g, 'avenida').replace(/\bCía\./g, 'compañía').replace(/\btel\.\s?/gi, 'teléfono ')
+    .replace(/\bpágs\.\s?/gi, 'páginas ').replace(/\bpág\.\s?/gi, 'página ').replace(/\bcap\.\s?(?=\d|[IVXLC]+\b)/gi, 'capítulo ')
+    .replace(/\bart\.\s?(?=\d)/gi, 'artículo ').replace(/\bfig\.\s?/gi, 'figura ').replace(/\bvol\.\s?/gi, 'volumen ')
+    .replace(/\bnúm\.\s?/gi, 'número ').replace(/\b[Nn](?:\.?º|°)\s?(?=\d)/g, 'número ')
+    .replace(/\ba\.\s?C\./g, 'antes de Cristo').replace(/\bd\.\s?C\./g, 'después de Cristo')
+    .replace(/\ba\.\s?m\./gi, 'de la mañana').replace(/\bp\.\s?m\./gi, 'de la tarde')
+    .replace(/\bvs\.?(?=\s)/gi, 'contra').replace(/\by\/o\b/gi, 'y o')
+    // fechas y horas
+    .replace(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g, (m, y, mo, d) => +mo >= 1 && +mo <= 12 ? `${+d === 1 ? 'primero' : +d} de ${MES[+mo]} de ${y}` : m)
+    .replace(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})\b/g, (m, d, mo, y) => +mo >= 1 && +mo <= 12 && +d >= 1 && +d <= 31 ? `${+d === 1 ? 'primero' : +d} de ${MES[+mo]} de ${y.length === 2 ? '20' + y : y}` : m)
+    .replace(/\b([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?(?:\s*(?:h|hs|hrs|horas)\b)?/g, (_, h, mi) => horaEs(+h) + (+mi === 0 ? ' en punto' : +mi === 30 ? ' y media' : +mi === 15 ? ' y cuarto' : ' y ' + numEs(+mi)))
+    // ordinales y grados
+    .replace(/\b(\d{1,2})\.?([ºª])/g, (_, n, g) => +n <= 10 ? (g === 'ª' ? ORD[+n].replace(/o$/, 'a') : ORD[+n]) : n)
+    .replace(/\b(primero|tercero)(?=\s+(?!de\b|del\b|y\b|en\b)\p{L})/gu, (w) => w.slice(0, -1)) // "primer premio"
+    .replace(/(\d)\s?°\s?C\b/g, '$1 grados centígrados').replace(/(\d)\s?°/g, '$1 grados')
+    // números romanos: "siglo XXI", "capítulo IV", "Felipe II"
+    .replace(/\b(siglo|siglos|capítulo|tomo|parte|libro|acto|volumen|canto|lección|tema|título|escena)\s+([IVXLCDM]+)\b/gi, (m, w, r) => /^[IVXLCM]+$/.test(r) && romano(r) > 0 ? w + ' ' + romano(r) : m)
+    .replace(/\b(\p{Lu}\p{Ll}{2,})\s+(II|III|IV|V|VI|VII|VIII|IX|X|I)\b(?!\.\s*\p{Lu}\p{Ll})/gu, (_, n, r) => n + ' ' + ORD[romano(r)])
+    // monedas, porcentajes, unidades y símbolos
+    .replace(/(?:US\$|USD)\s?(\d(?:[\d.,]*\d)?)/g, '$1 dólares').replace(/\$\s?(\d(?:[\d.,]*\d)?)/g, '$1 pesos').replace(/€\s?(\d(?:[\d.,]*\d)?)/g, '$1 euros').replace(/(\d(?:[\d.,]*\d)?)\s?€/g, '$1 euros').replace(/£\s?(\d(?:[\d.,]*\d)?)/g, '$1 libras')
+    .replace(/\s?%/g, ' por ciento')
+    .replace(/(\d)\s?(km\/h|km|kg|cm|mm|mg|ml|min|seg|m|g|l|h|s)\b(?!\p{L})/gu, (m, d, u) => d + ' ' + u)
+    .replace(/\b(\d[\d.,]*)\s(km\/h|km|kg|cm|mm|mg|ml|min|seg|m|g|l|h|s)\b(?![\p{L}'])/gu, (_, n, u) => n + ' ' + UNIT[u][n === '1' ? 0 : 1])
+    .replace(/(\d)\s?[x×]\s?(\d)/g, '$1 por $2').replace(/(\d)\s?\+\s?(\d)/g, '$1 más $2').replace(/(\d)\s?=\s?(\d)/g, '$1 igual a $2')
+    .replace(/\b(\d{1,4})\s?[-–]\s?(\d{1,4})\b/g, '$1 a $2')
+    .replace(/\s&\s/g, ' y ').replace(/@/g, ' arroba ').replace(/#\s?(?=\d)/g, 'número ').replace(/[#\\{}<>]/g, ' ');
+  // siglas en mayúsculas (si el texto no está todo en mayúsculas)
+  const letras = t.replace(/[^\p{L}]/gu, ''), mayus = t.replace(/[^\p{Lu}]/gu, '');
+  if (mayus.length < letras.length * 0.6) t = t.replace(/(?<![\p{L}])[A-ZÁÉÍÓÚÑ]{2,6}(?![\p{L}])/gu, siglaEs);
+  else t = t.toLowerCase();
+  return numToWords(t).replace(/[ \t]{2,}/g, ' ').trim();
+}
+const prepTTS = (text, model) => /spa$/.test(model) ? normEs(text) : text;
+
+// ---------- Compartir (WhatsApp, Telegram, correo…) ----------
+let lastTts = null;
+async function shareFile(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') { download(blob, name); toast('No se pudo compartir: se descargó el archivo'); } }
+    return;
+  }
+  download(blob, name); toast('Este navegador no deja compartir archivos: se descargó para que lo envíes');
+}
+$('ttsShare').onclick = async () => {
+  if (!lastTts) return;
+  const b = $('ttsShare'); b.disabled = true;
+  try { await loadScript(LIB.lame); await shareFile(new Blob([encodeMp3([lastTts.audio], lastTts.rate)], { type: 'audio/mpeg' }), 'VozFlow-audio.mp3'); } // MP3: pesa ~10 veces menos que WAV
+  catch (e) { toast('⚠️ ' + e.message); } finally { b.disabled = false; }
+};
+$('sttShare').onclick = async () => {
+  const text = $('sttOut').value.trim();
+  if (!text) { toast('Aún no hay texto'); return; }
+  if (navigator.share) { try { await navigator.share({ text }); } catch (e) { if (e.name !== 'AbortError') toast('No se pudo compartir'); } return; }
+  try { await navigator.clipboard.writeText(text); toast('📋 Texto copiado: pégalo en WhatsApp'); } catch { toast('No se pudo compartir'); }
+};
+// Recibir lo que se comparte HACIA VozFlow (con la app instalada): audio → transcribir, texto → voz
+(async () => {
+  if (!new URLSearchParams(location.search).has('compartido')) return;
+  history.replaceState(null, '', location.pathname);
+  try {
+    const c = await caches.open('vozflow-compartido');
+    const a = await c.match('./compartido/audio'), t = await c.match('./compartido/texto');
+    if (a) {
+      const blob = await a.blob(), name = decodeURIComponent(a.headers.get('X-Name') || 'audio');
+      go('stt'); setAudio(new File([blob], name, { type: blob.type }), '📲 Recibido: ' + name);
+      toast('📲 Audio recibido: transcribiendo…'); $('sttBtn').click();
+    } else if (t) {
+      go('tts'); $('ttsIn').value = await t.text(); toast('📲 Texto recibido: toca Generar audio');
+    }
+  } catch (e) { console.error(e); }
+  caches.delete('vozflow-compartido');
+})();
 
 // ---------- AUDIOLIBROS ----------
 const LIB = {
@@ -1085,9 +1240,10 @@ async function importBook(file) {
     const anyLong = chapters.some(c => c.text.length >= 300); // las secciones cortas (portada, créditos) se desmarcan
     chapters = chapters.map(c => {
       const text = c.text.toLowerCase().startsWith(c.title.toLowerCase().slice(0, 25)) ? c.text : c.title + '. ' + c.text;
-      return { title: c.title, text, sel: !anyLong || c.text.length >= 300, n: piecesFor(text, 'prose').length };
+      return { title: c.title, text, sel: !anyLong || c.text.length >= 300, n: 0 };
     });
-    const book = { id: Date.now().toString(36), title, lang: $('ttsLang').value, mode: 'prose', speed: 1, created: Date.now(), chapters };
+    const book = { id: Date.now().toString(36), title, lang: $('ttsLang').value, mode: 'prose', speed: 1, split: 2, created: Date.now(), chapters };
+    reSplit(book);
     await saveBook(book);
     st.textContent = '';
     toast(`📚 ${chapters.length} capítulo${chapters.length > 1 ? 's' : ''} encontrados`);
@@ -1134,6 +1290,7 @@ async function openBook(id) {
     keys.forEach(k => { const c = +k.split('|')[1]; bk._done[c] = (bk._done[c] || 0) + 1; });
     if (!bk.lang.includes(':')) bk.lang = 'mms:' + bk.lang; // libros creados con la versión anterior
     bk.mode ||= 'prose'; bk.speed ||= 1;
+    if (!bk.split && !keys.length) { bk.split = 2; reSplit(bk); saveBook(bk); } // sin audio aún: pausas naturales
     $('bkPlayer').classList.add('hide'); $('bkStatus').textContent = '';
   }
   $('bkHome').classList.add('hide'); $('bkView').classList.remove('hide');
@@ -1152,11 +1309,15 @@ async function resetBookAudio(what) {
   if (!confirm(`Cambiar ${what} borrará el audio ya generado de este libro para rehacerlo con el nuevo ajuste. ¿Continuar?`)) return false;
   await idb('pieces', 'readwrite', s => s.delete(bookRange(bk.id)));
   bk._keys = new Set(); bk._done = {}; $('bkPlayer').classList.add('hide');
+  bk.split = 2; reSplit(bk); // al rehacer el audio se usan ya las pausas naturales
   return true;
 }
+// Trozos de un capítulo. Los libros antiguos con audio ya generado mantienen su reparto (split 1)
+const bookPieces = (book, c) => piecesFor(c.text, book.mode, book.split || 1, book.lang);
+function reSplit(book) { book.chapters.forEach(c => { delete c._p; c.n = bookPieces(book, c).length; }); }
 $('bkLang').onchange = async () => {
   if (!await resetBookAudio('la voz')) { $('bkLang').value = bk.lang; return; }
-  bk.lang = $('bkLang').value; await saveBook(bk); renderChapters(); updGo();
+  bk.lang = $('bkLang').value; reSplit(bk); await saveBook(bk); renderChapters(); updGo();
 };
 $('bkSpeed').oninput = () => $('bkSpeedVal').textContent = Number($('bkSpeed').value).toFixed(2);
 $('bkSpeed').onchange = async () => {
@@ -1166,7 +1327,7 @@ $('bkSpeed').onchange = async () => {
 $('bkMode').querySelectorAll('button').forEach(b => b.onclick = async () => {
   if (b.dataset.v === bk.mode || !await resetBookAudio('el estilo de lectura')) return;
   bk.mode = b.dataset.v;
-  bk.chapters.forEach(c => { delete c._p; c.n = piecesFor(c.text, bk.mode).length; });
+  reSplit(bk);
   $('bkMode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   if (bk.mode === 'poem' && bk.speed === 1) { bk.speed = 0.9; $('bkSpeed').value = 0.9; $('bkSpeed').oninput(); }
   await saveBook(bk); renderChapters(); updGo();
@@ -1261,7 +1422,7 @@ async function runBook() {
     const ui = { progId: 'bkProg', st };
     await loadVoice(book.lang, ui);
     const sel = book.chapters.map((c, i) => [c, i]).filter(([c]) => c.sel);
-    const P = (c) => c._p ||= piecesFor(c.text, book.mode);
+    const P = (c) => c._p ||= bookPieces(book, c);
     const total = sel.reduce((n, [c]) => n + c.n, 0);
     let remChars = sel.reduce((n, [c, i]) => n + P(c).reduce((m, p, k) => m + (book._keys.has(pk(book.id, i, k)) ? 0 : p.t.length), 0), 0);
     const t0 = performance.now(); let chars = 0;
