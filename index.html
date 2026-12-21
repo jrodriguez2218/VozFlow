@@ -143,6 +143,7 @@ audio.hide+.player{display:none}
 :root[data-theme="dark"] .badge{color:color-mix(in srgb,var(--bc) 55%,#fff);background:color-mix(in srgb,var(--bc) 25%,var(--card))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .badge{color:color-mix(in srgb,var(--bc) 55%,#fff);background:color-mix(in srgb,var(--bc) 25%,var(--card))}}
 .vcard .ib{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center}.vcard .ib .ic{width:16px;height:16px}
+.btn.big.cancel{background:var(--danger);box-shadow:none}
 #ttsBtn,#stopBtn{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:4}
 /* 8. Animaciones suaves */
 @keyframes vin{from{opacity:0;transform:translateY(8px)}}
@@ -166,7 +167,7 @@ audio.hide+.player{display:none}
 .mini{height:5px;border-radius:3px;background:var(--ic);overflow:hidden;margin-top:6px}.mini i{display:block;height:100%;background:var(--grad)}
 @media(max-width:480px){nav button span{width:48px}nav button{font-size:11px}.qa i{width:42px;height:42px;border-radius:13px}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol><symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-7h3zM3 19a2 2 0 0 0 2 2h1v-7H3z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14"/><path d="m5 7-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></symbol><symbol id="i-captions" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h3M13 11h4M7 15h7M17 15h0"/></symbol><symbol id="i-feather" viewBox="0 0 24 24"><path d="M20 3C11 4 6 10 5 20"/><path d="M5 20c6-1 10-5 11-11"/><path d="M9 15h5"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 21-4-4a2 2 0 0 1 0-3L13 4a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9z"/><path d="M7 21h14M9 11l6 6"/></symbol><symbol id="i-speech" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/><path d="M9 10v4M12 8v8M15 10v4"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.9l11.3-7.2a1 1 0 0 0 0-1.8L8.5 3.9A1 1 0 0 0 7 4.8z" fill="currentColor" stroke="none"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4.1-4-7.5-9-7.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-rw10" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 3.5V9h5.5"/><text x="13" y="15.6" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></symbol><symbol id="i-ff10" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M21 3.5V9h-5.5"/><text x="11" y="15.6" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol><symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-7h3zM3 19a2 2 0 0 0 2 2h1v-7H3z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14"/><path d="m5 7-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></symbol><symbol id="i-captions" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h3M13 11h4M7 15h7M17 15h0"/></symbol><symbol id="i-feather" viewBox="0 0 24 24"><path d="M20 3C11 4 6 10 5 20"/><path d="M5 20c6-1 10-5 11-11"/><path d="M9 15h5"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 21-4-4a2 2 0 0 1 0-3L13 4a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9z"/><path d="M7 21h14M9 11l6 6"/></symbol><symbol id="i-speech" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/><path d="M9 10v4M12 8v8M15 10v4"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.9l11.3-7.2a1 1 0 0 0 0-1.8L8.5 3.9A1 1 0 0 0 7 4.8z" fill="currentColor" stroke="none"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" stroke="none"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4.1-4-7.5-9-7.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-rw10" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 3.5V9h5.5"/><text x="13" y="15.6" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></symbol><symbol id="i-ff10" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M21 3.5V9h-5.5"/><text x="11" y="15.6" font-size="7.6" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">10</text></symbol></svg>
 
 
 <!-- INICIO -->
@@ -280,7 +281,7 @@ audio.hide+.player{display:none}
   <b><span class="tag" style="--c:#dcf5e5;--k:#16a34a"><svg class="ic"><use href="#i-music"/></svg></span>Tu audio</b>
   <audio id="ttsAudio"></audio>
   <div class="reader" id="ttsReader"></div>
-  <div class="btns" style="margin-top:10px"><button class="btn p" id="ttsShare"><svg class="ic"><use href="#i-share"/></svg> Compartir (WhatsApp…)</button><a id="wavLink" class="btn" download="audio.wav"><svg class="ic"><use href="#i-download"/></svg> Descargar .wav</a></div>
+  <div class="btns" style="margin-top:10px"><button class="btn p" id="ttsShare"><svg class="ic"><use href="#i-share"/></svg> Compartir (WhatsApp…)</button><button id="wavLink" class="btn"><svg class="ic"><use href="#i-download"/></svg> Descargar MP3</button></div>
  </div>
 </section>
 
@@ -452,6 +453,29 @@ function go(v) {
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.t));
 ['sttAudio', 'ttsAudio', 'bkAudio'].forEach(id => makePlayer($(id)));
+// Pantalla de bloqueo / notificación: título, carátula y botones (pausa, ±10 s, capítulo anterior y siguiente)
+if ('mediaSession' in navigator) {
+  const ms = navigator.mediaSession, art = [192, 512].map(n => ({ src: new URL(`icon-${n}.png`, location.href).href, sizes: `${n}x${n}`, type: 'image/png' }));
+  const def = { sttAudio: { title: 'Audio para transcribir' }, ttsAudio: { title: 'Texto a voz' }, bkAudio: { title: 'Audiolibro' } };
+  const pos = (au) => { try { if (isFinite(au.duration)) ms.setPositionState({ duration: au.duration, playbackRate: au.playbackRate, position: Math.min(au.currentTime, au.duration) }); } catch {} };
+  const set = (a, f) => { try { ms.setActionHandler(a, f); } catch {} };
+  ['sttAudio', 'ttsAudio', 'bkAudio'].forEach(id => {
+    const au = $(id);
+    au.addEventListener('play', () => {
+      const m = au._ms || def[id];
+      ms.metadata = new MediaMetadata({ title: m.title, artist: 'VozFlow', album: m.album || '', artwork: art });
+      set('play', () => au.play()); set('pause', () => au.pause());
+      set('seekbackward', (d) => { au.currentTime = Math.max(0, au.currentTime - (d.seekOffset || 10)); pos(au); });
+      set('seekforward', (d) => { au.currentTime = Math.min(au.duration || 0, au.currentTime + (d.seekOffset || 10)); pos(au); });
+      set('seekto', (d) => { au.currentTime = d.seekTime; pos(au); });
+      set('previoustrack', id === 'bkAudio' && m.prev ? () => chapterStep(-1) : null);
+      set('nexttrack', id === 'bkAudio' && m.next ? () => chapterStep(1) : null);
+      ms.playbackState = 'playing'; pos(au);
+    });
+    au.addEventListener('pause', () => { ms.playbackState = 'paused'; });
+    ['ratechange', 'seeked', 'loadedmetadata'].forEach(e => au.addEventListener(e, () => pos(au)));
+  });
+}
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => go('home'));
 
 // Segmentos (botones de opción)
@@ -549,6 +573,11 @@ function aiWorker() {
     for (const id in aiPend) { aiPend[id].rej(new Error('El proceso de IA se detuvo (¿poca memoria?). Prueba con una calidad más ligera.')); delete aiPend[id]; }
   };
   return AI;
+}
+function aiCancel() {
+  if (!AI) return;
+  AI.terminate(); AI = null;
+  for (const id in aiPend) { aiPend[id].rej(new Error('cancelado')); delete aiPend[id]; }
 }
 function ai(fn, args, onP) {
   return new Promise((res, rej) => {
@@ -706,10 +735,13 @@ function collapseRepeats(text) {
 }
 window._test = { normEs: (...a) => normEs(...a), loopScore, collapseRepeats, splitOnSilence, prepTTS: (...a) => prepTTS(...a), splitText: (...a) => splitText(...a), piecesFor: (...a) => piecesFor(...a), synth: (...a) => synth(...a), wavToFloat: (...a) => wavToFloat(...a), encodeWav: (...a) => encodeWav(...a), fillAzureGroup: () => fillAzureGroup(), voiceNote: () => voiceNote(), curVoice: () => curVoice() };
 
+let sttRun = null;
 $('sttBtn').onclick = async () => {
-  if (!audioBlob) return;
   const btn = $('sttBtn'), st = $('sttStatus');
-  btn.disabled = true;
+  if (sttRun) { sttRun.on = true; aiCancel(); return; }
+  if (!audioBlob) return;
+  const cancel = sttRun = { on: false };
+  btn.classList.add('cancel'); btn.innerHTML = ic('x') + ' Cancelar';
   try {
     st.textContent = 'Preparando…';
     const model = sttModel(), onP = aiProg({ progId: 'sttProg', st });
@@ -765,11 +797,11 @@ $('sttBtn').onclick = async () => {
     st.textContent = `✅ Listo en ${((performance.now() - t0) / 1000).toFixed(1)} s (${chunks.length} fragmento${chunks.length > 1 ? 's' : ''}).`;
     toast('Transcripción lista');
   } catch (err) {
-    console.error(err);
-    st.textContent = 'Error: ' + err.message;
+    if (cancel.on) st.textContent = $('sttOut').value ? 'Cancelado. Se conserva lo transcrito hasta ahora.' : 'Cancelado.';
+    else { console.error(err); st.textContent = 'Error: ' + err.message; }
   } finally {
     progHide('sttProg');
-    btn.disabled = false;
+    sttRun = null; btn.classList.remove('cancel'); btn.innerHTML = ic('sparkles') + ' Transcribir';
   }
 };
 
@@ -913,7 +945,8 @@ const ttsEngine = seg('ttsEngine', (v) => {
   $('ttsBtn').innerHTML = sys ? ic('play') + ' Reproducir' : ic('volume') + ' Generar audio';
 });
 $('ttsRate').oninput = () => $('rateVal').textContent = Number($('ttsRate').value).toFixed(1);
-$('stopBtn').onclick = () => { speechSynthesis.cancel(); $('stopBtn').classList.add('hide'); $('ttsBtn').classList.remove('hide'); $('ttsStatus').textContent = ''; };
+let ttsCancel = null; // mientras la voz IA genera, el botón rojo cancela
+$('stopBtn').onclick = () => { if (ttsCancel) { ttsCancel.on = true; $('stopBtn').textContent = 'Cancelando…'; return; } speechSynthesis.cancel(); $('stopBtn').classList.add('hide'); $('ttsBtn').classList.remove('hide'); $('ttsStatus').textContent = ''; };
 
 // Divide textos largos en frases para que el modelo no se sature
 function splitText(text, max = 250) {
@@ -1261,6 +1294,8 @@ $('ttsBtn').onclick = async () => {
   }
 
   const btn = $('ttsBtn'); btn.disabled = true; let live = null;
+  const cancel = ttsCancel = { on: false }, stopB = $('stopBtn');
+  btn.classList.add('hide'); stopB.classList.remove('hide'); stopB.innerHTML = ic('x') + ' Cancelar';
   try {
     st.textContent = 'Preparando…';
     const voice = curVoice(), speed = +$('ttsSpeed').value, ui = { progId: 'ttsProg', st };
@@ -1273,9 +1308,11 @@ $('ttsBtn').onclick = async () => {
     let at = 0, t0s = null;
     for (let i = 0; i < pieces.length; i++) {
       prog('ttsProg', i + 0.5, pieces.length, `frase ${i + 1} de ${pieces.length}`);
-      btn.textContent = `Generando… ${Math.floor(100 * (i + 0.5) / pieces.length)}%`;
+      if (cancel.on) throw new Error('cancelado');
+      stopB.innerHTML = `${ic('x')} Cancelar · ${Math.floor(100 * (i + 0.5) / pieces.length)}%`;
       st.textContent = `Generando voz… ${i + 1}/${pieces.length}` + (t0s !== null ? ' · ya está sonando' : '');
       const out = await synth(voice, pieces[i].t, speed, ui);
+      if (cancel.on) throw new Error('cancelado');
       rate = out.rate;
       const gap = Math.round(rate * pieces[i].pause);
       marks.push({ t: pieces[i].t, s: pos / rate, br: i && (pieces[i - 1].pause >= 0.8 ? 2 : ttsMode() === 'poem' ? 1 : 0) });
@@ -1291,7 +1328,7 @@ $('ttsBtn').onclick = async () => {
     const total = new Float32Array(all.reduce((n, a) => n + a.length, 0));
     let o = 0; for (const a of all) { total.set(a, o); o += a.length; }
     const url = URL.createObjectURL(encodeWav(total, rate));
-    const au = $('ttsAudio'); au.src = url; $('wavLink').href = url; lastTts = { audio: total, rate }; attachReader($('ttsReader'), $('ttsAudio'), marks);
+    const au = $('ttsAudio'); au.src = url; lastTts = { audio: total, rate }; attachReader($('ttsReader'), $('ttsAudio'), marks);
     $('ttsResult').classList.remove('hide');
     // Lo que ya está sonando pasa al reproductor en el mismo punto, sin cortes
     const dur = total.length / rate;
@@ -1310,11 +1347,12 @@ $('ttsBtn').onclick = async () => {
     st.textContent = `✅ Listo: ${(total.length / rate).toFixed(1)} s de audio.`;
   } catch (err) {
     console.error(err);
-    st.textContent = 'Error: ' + err.message;
+    st.textContent = err.message === 'cancelado' ? 'Cancelado.' : 'Error: ' + err.message;
     if (live) { live.close().catch(() => {}); live = null; }
   } finally {
     progHide('ttsProg');
     btn.disabled = false; btn.innerHTML = ic('volume') + ' Generar audio';
+    ttsCancel = null; stopB.classList.add('hide'); stopB.textContent = '■ Detener'; btn.classList.remove('hide');
   }
 };
 
@@ -1703,19 +1741,32 @@ function renderChapters() {
     row.querySelectorAll('.ib').forEach(b => b.onclick = async () => {
       const blob = await chapterBlob(i);
       if (b.dataset.a === 'dl') download(blob, `${String(i + 1).padStart(2, '0')} - ${safe(c.title)}.mp3`);
-      else {
+      else playChapter(i, blob);
+    });
+    el.appendChild(row);
+  });
+  $('bkZip').disabled = !bk.chapters.some((_, i) => chFull(i));
+}
+let bkCur = -1;
+async function playChapter(i, blob) {
+  const c = bk.chapters[i]; blob ||= await chapterBlob(i); bkCur = i;
+  {
+      {
         $('bkNow').textContent = c.title; $('bkPlayer').classList.remove('hide'); $('bkAudio').src = URL.createObjectURL(blob);
+        $('bkAudio')._ms = { title: c.title, album: bk.title || 'Audiolibro', prev: bk.chapters.some((_, j) => j < i && chFull(j)), next: bk.chapters.some((_, j) => j > i && chFull(j)) };
         // Tiempos de cada frase: el MP3 es de 48 kbps constantes → duración = bytes × 8 / 48000
         const parts = await idb('pieces', 'readonly', s => s.getAll(chRange(bk.id, i))), ps = bookPieces(bk, c);
         let pos = 0;
         attachReader($('bkReader'), $('bkAudio'), ps.slice(0, parts.length).map((x, k) => { const it = { t: x.t, s: pos, br: k && (ps[k - 1].pause >= 0.8 ? 2 : bk.mode === 'poem' ? 1 : 0) }; pos += (parts[k].byteLength ?? parts[k].size) * 8 / 48000; return it; }));
         $('bkAudio').play().catch(() => {});
       }
-    });
-    el.appendChild(row);
-  });
-  $('bkZip').disabled = !bk.chapters.some((_, i) => chFull(i));
+  }
 }
+function chapterStep(d) {
+  if (!bk || bkCur < 0) return;
+  for (let j = bkCur + d; j >= 0 && j < bk.chapters.length; j += d) if (chFull(j)) return playChapter(j);
+}
+$('bkAudio').addEventListener('ended', () => chapterStep(1)); // al terminar un capítulo sigue el siguiente
 $('bkAll').onclick = () => { const all = !bk.chapters.every(c => c.sel); bk.chapters.forEach(c => c.sel = all); saveBook(bk); renderChapters(); updGo(); };
 
 async function chapterBlob(i) {
@@ -1818,6 +1869,18 @@ async function runBook() {
     if (bk === book) { renderChapters(); updGo(); }
   }
 }
+
+// Descarga del audio generado en MP3 (pesa unas 7 veces menos que WAV)
+$('wavLink').onclick = async () => {
+  if (!lastTts) return;
+  const b = $('wavLink'), old = b.innerHTML; b.disabled = true; b.textContent = 'Preparando MP3…';
+  try {
+    await loadScript(LIB.lame);
+    const name = safe(($('ttsIn').value.trim().split(/\s+/).slice(0, 5).join(' ')) || 'audio');
+    download(new Blob([encodeMp3([lastTts.audio], lastTts.rate)], { type: 'audio/mpeg' }), `VozFlow - ${name}.mp3`);
+  } catch (e) { toast('No se pudo crear el MP3'); console.error(e); }
+  finally { b.disabled = false; b.innerHTML = old; }
+};
 
 // ---------- Instalar como app ----------
 let instEv = null;
